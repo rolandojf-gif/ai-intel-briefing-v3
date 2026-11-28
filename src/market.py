@@ -68,6 +68,10 @@ def _generate_sparkline(points: list[float], positive: bool = True, width: int =
     return f'<svg viewBox="0 0 {width} {height}" class="spark {cls}"><polyline fill="none" stroke="{color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="{polyline}"/></svg>'
 
 
+def _finite(value) -> bool:
+    return type(value) in (int, float) and math.isfinite(value)
+
+
 def _fetch_yahoo_quote(symbol: str) -> dict | None:
     """Obtiene el valor del ultimo cierre y la variacion diaria real respecto al cierre anterior."""
     try:
@@ -79,31 +83,20 @@ def _fetch_yahoo_quote(symbol: str) -> dict | None:
         result = data.get("chart", {}).get("result", [{}])[0]
         meta = result.get("meta", {})
         
-        quotes = result.get("indicators", {}).get("quote", [{}])[0]
-        closes = [c for c in quotes.get("close", []) if isinstance(c, (int, float))]
-
-        if not closes:
-            price = meta.get("regularMarketPrice") or meta.get("chartPreviousClose")
-            if price is None:
-                return None
-            return {
-                "price": price,
-                "change_pct": 0.0,
-                "sparkline_points": [],
-            }
-
-        last_close = closes[-1]
-        if len(closes) >= 2:
-            prev_close = closes[-2]
-            change_pct = ((last_close - prev_close) / prev_close) * 100 if prev_close else 0.0
-        else:
-            prev_close = meta.get("previousClose") or meta.get("chartPreviousClose") or last_close
-            change_pct = ((last_close - prev_close) / prev_close * 100) if prev_close else 0.0
-
+        quotes = result.get("indicators", {}).get("quote") or [{}]
+        closes = quotes[0].get("close") or []
+        current = closes[-1] if closes and _finite(closes[-1]) else meta.get("regularMarketPrice")
+        if not _finite(current):
+            return None
+        # chartPreviousClose pertenece al comienzo de la ventana mensual.
+        previous = meta.get("previousClose")
+        if len(closes) >= 2 and _finite(closes[-1]) and _finite(closes[-2]):
+            previous = closes[-2]
+        change = (current - previous) / previous * 100 if _finite(previous) and previous > 0 else None
         return {
-            "price": last_close,
-            "change_pct": change_pct,
-            "sparkline_points": closes[-14:] if len(closes) >= 2 else [],
+            "price": current,
+            "change_pct": change,
+            "sparkline_points": [v for v in closes[-14:] if _finite(v)],
         }
     except Exception:
         return None
@@ -120,13 +113,18 @@ def _fetch_coingecko(coin_id: str) -> dict | None:
         if resp.status_code != 200:
             return None
         raw_prices = resp.json().get("prices") or []
-        prices = [p[1] for p in raw_prices if isinstance(p, list) and len(p) >= 2 and isinstance(p[1], (int, float))]
-        if not prices:
+        samples = sorted((p[0], p[1]) for p in raw_prices if isinstance(p, list)
+                         and len(p) >= 2 and _finite(p[0]) and _finite(p[1]))
+        if not samples:
             return None
-        last = prices[-1]
-        # market_chart 7d suele ser horario: ~24 puntos atrás ≈ 24 h.
-        prev = prices[-25] if len(prices) > 25 else prices[0]
-        change = ((last - prev) / prev) * 100 if prev else 0.0
+        stamp, last = samples[-1]
+        hour_ms = 3_600_000
+        target = stamp - 24 * hour_ms
+        comparable = [(abs(ts - target), price) for ts, price in samples
+                      if abs(ts - target) <= hour_ms / 2 and price > 0]
+        previous = min(comparable)[1] if comparable else None
+        change = (last - previous) / previous * 100 if previous is not None else None
+        prices = [price for _, price in samples]
         step = max(1, len(prices) // 14)
         spark = prices[::step][:14]
         if spark[-1] != last:
@@ -199,7 +197,7 @@ def get_market_overview() -> dict:
         price = q["price"]
         change = q["change_pct"]
         points = q.get("sparkline_points") or []
-        is_pos = change >= 0
+        is_pos = change is not None and change >= 0
 
         if price > 1000:
             formatted_price = f"{price:,.2f} US$"
@@ -209,7 +207,7 @@ def get_market_overview() -> dict:
         return {
             "label": m["label"],
             "price_str": formatted_price,
-            "change_str": f"{change:+.2f}%",
+            "change_str": f"{change:+.2f}%" if change is not None else "",
             "positive": is_pos,
             "available": True,
             "sparkline_svg": _generate_sparkline(points, positive=is_pos),
@@ -239,8 +237,8 @@ def get_market_overview() -> dict:
             "ticker": c["ticker"],
             "exchange": c["exchange"],
             "price_str": f"{q['price']:,.2f} US$",
-            "change_str": f"{change:+.2f}%",
-            "positive": change >= 0,
+            "change_str": f"{change:+.2f}%" if change is not None else "",
+            "positive": change is not None and change >= 0,
             "available": True,
             "logo": c["logo"],
             "sparkline_points": q.get("sparkline_points") or [],

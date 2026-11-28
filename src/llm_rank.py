@@ -351,6 +351,10 @@ def rank_batch(
             result["verdict"] = "noise"
         out_map[r.id] = result
 
+    missing = inputs.keys() - out_map.keys()
+    if missing:
+        raise ValueError(f"Gemini omitted {len(missing)}/{len(inputs)} result IDs: {sorted(missing)}")
+
     return {
         "briefing": validated.briefing.model_dump(),
         "map": out_map,
