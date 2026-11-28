@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 from src.config import radar_today_str
+from src.publication import incomplete_outputs
 
 DATA = Path("docs/data")
 
@@ -77,6 +78,13 @@ def main(day: str | None = None, data_dir: Path = DATA) -> int:
 
     snapshot = json.loads(path.read_text(encoding="utf-8"))
     code, annotations, summary = check(snapshot)
+    if not code:
+        missing = incomplete_outputs(data_dir.parent, day)
+        if missing:
+            code = 1
+            reason = f"{day}: {', '.join(missing)}"
+            annotations.append("::error title=Publicación incompleta::" + _escape(reason))
+            summary[0] = f"## Publicación incompleta ({day})\n\n{', '.join(missing)}\n"
     for line in annotations:
         print(line)
 
@@ -85,7 +93,7 @@ def main(day: str | None = None, data_dir: Path = DATA) -> int:
         with open(summary_path, "a", encoding="utf-8") as fh:
             fh.write("\n".join(summary) + "\n")
 
-    print(f"HEALTH: {day} {'DEGRADADO' if code else 'OK'}")
+    print(f"HEALTH: {day} {'ERROR' if code else 'OK'}")
     return code
 
 

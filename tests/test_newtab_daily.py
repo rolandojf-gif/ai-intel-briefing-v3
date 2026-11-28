@@ -1,6 +1,8 @@
 import json
+from contextlib import chdir
 from datetime import date, datetime, timezone
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -102,37 +104,102 @@ class NewtabDailyTests(unittest.TestCase):
             self.assertEqual(stored['briefing']['signals'], ['Clave uno.'])
 
 
-if __name__=='__main__': unittest.main()
+class ScheduledPublicationTests(unittest.TestCase):
+    day = date(2026, 11, 28)
+    source = Path(__file__).resolve().parents[1] / 'docs'
+
+    def setUp(self):
+        workdir = tempfile.TemporaryDirectory()
+        self.addCleanup(workdir.cleanup)
+        self.enterContext(chdir(workdir.name))
+        self.enterContext(patch.dict('os.environ', {'GITHUB_EVENT_NAME': 'schedule'}))
+        self.enterContext(patch('src.market.get_market_overview', return_value={}))
+        self.generate = self.enterContext(patch('src.main.main', side_effect=AssertionError('Gemini')))
+        from src.main import write_web_edition
+        data = Path('docs/data')
+        data.mkdir(parents=True)
+        for stamp in ('2026-11-27', '2026-11-28'):
+            shutil.copyfile(self.source / 'data' / f'{stamp}.json', data / f'{stamp}.json')
+        snap = json.loads((data / '2026-11-28.json').read_text())
+        write_web_edition(snap['items'], snap, [])
+        daily.publish_analysis(self.day)
+
+    def test_complete_publication_skips_generation_and_rendering(self):
+        with patch('src.archive.write_archive', side_effect=AssertionError('archivo')):
+            self.assertTrue(daily.already_published(self.day, True))
+            daily.run(self.day)
+
+    def test_repair_from_snapshot_on_netlify_retry(self):
+        from src.health_check import main as health
+        docs = Path('docs')
+        snapshot = docs / 'data/2026-11-28.json'
+        original = snapshot.read_bytes()
+        (docs / 'index.html').write_bytes((docs / 'd/2026-11-27.html').read_bytes())
+        (docs / 'd/2026-11-28.html').unlink()
+        index = docs / 'archivo.html'
+        index.write_text(index.read_text().replace('href="d/2026-11-28.html"', 'href="#"'))
+        weekly = docs / 'weekly.html'
+        weekly.write_text(weekly.read_text().replace('→ 2026-11-28', '→ 2026-11-27'))
+        (docs / 'newtab/latest.json').write_text('{}')
+        self.assertFalse(daily.already_published(self.day, True))
+        self.assertEqual(health(self.day.isoformat()), 1)
+        with patch.dict('os.environ', {'GITHUB_EVENT_NAME': 'workflow_dispatch', 'FROM_SCHEDULER': '1'}):
+            daily.run(self.day)
+        self.assertEqual(health(self.day.isoformat()), 0)
+        self.assertTrue(daily.already_published(self.day, True))
+        self.assertEqual(snapshot.read_bytes(), original)
+        self.generate.assert_not_called()
+
+    def test_each_stale_output_is_detected_independently(self):
+        for name, marker in [('index.html', 'data-date="2026-11-28"'),
+                             ('d/2026-11-28.html', '<span class="here">2026-11-28'),
+                             ('archivo.html', 'href="d/2026-11-28.html"'),
+                             ('weekly.html', '→ 2026-11-28</b>'),
+                             ('newtab/latest.json', '"edition_type": "analysis"'),
+                             ('newtab/2026-11-28.json', '"edition_type": "analysis"')]:
+            with self.subTest(name=name):
+                path = Path('docs') / name
+                old = path.read_text()
+                self.assertIn(marker, old)
+                path.write_text(old.replace(marker, 'stale'))
+                self.assertFalse(daily.already_published(self.day, True))
+                path.write_text(old)
+
+    def test_failed_repair_propagates_and_can_be_retried(self):
+        Path('docs/d/2026-11-28.html').unlink()
+        with patch('src.archive.write_archive', side_effect=OSError('disk full')):
+            with self.assertRaisesRegex(OSError, 'disk full'):
+                daily.run(self.day)
+        daily.run(self.day)
+        self.assertTrue(daily.already_published(self.day, True))
+
+    def test_degraded_or_wrong_date_snapshot_requires_fresh_analysis(self):
+        path = Path('docs/data/2026-11-28.json')
+        for fields in ({'degraded': True}, {'date': '2026-11-27'}):
+            with self.subTest(fields=fields):
+                snap = {'date': self.day.isoformat(), 'items': [{'title': 'A'}], **fields}
+                path.write_text(json.dumps(snap))
+                with self.assertRaisesRegex(AssertionError, 'Gemini'):
+                    daily.run(self.day)
+
+    def test_cached_analysis_replaces_same_date_outputs_even_if_they_look_complete(self):
+        with patch.dict('os.environ', {'RADAR_SNAPSHOT_RESTORED': 'true'}), \
+             patch.object(daily, 'rebuild_analysis', wraps=daily.rebuild_analysis) as rebuild:
+            daily.run(self.day)
+        rebuild.assert_called_once()
+        self.generate.assert_not_called()
+
+    def test_silent_failure_of_renderer_blocks_publication(self):
+        Path('docs/weekly.html').unlink()
+        with patch('src.weekly.main'):
+            with self.assertRaisesRegex(RuntimeError, 'weekly.html'):
+                daily.run(self.day)
+
+    def test_rss_retry_uses_its_dated_edition(self):
+        self.assertTrue(daily.already_published(self.day, False))
+        Path('docs/newtab/2026-11-28.json').unlink()
+        self.assertFalse(daily.already_published(self.day, False))
 
 
-class SecondScheduledAttemptTests(unittest.TestCase):
-    def test_second_attempt_skips_when_the_edition_is_out(self):
-        import os
-        with tempfile.TemporaryDirectory() as temp:
-            data = Path(temp) / 'data'; newtab = Path(temp) / 'newtab'; data.mkdir(); newtab.mkdir()
-            day = date(2026, 10, 12)  # dia de Gemini (ancla 10-oct, alterno)
-            with patch.object(daily, 'DATA', data), patch.object(daily, 'NEWTAB', newtab):
-                self.assertFalse(daily.already_published(day, True))
-                (data / '2026-10-12.json').write_text(json.dumps({'degraded': True, 'items': [{'t': 1}]}))
-                self.assertFalse(daily.already_published(day, True))     # degradado: se reintenta
-                (data / '2026-10-12.json').write_text(json.dumps({'degraded': False, 'items': [{'t': 1}]}))
-                self.assertTrue(daily.already_published(day, True))
-                self.assertFalse(daily.already_published(date(2026, 10, 13), False))
-                (newtab / '2026-10-13.json').write_text('{}')
-                self.assertTrue(daily.already_published(date(2026, 10, 13), False))
-                with patch.dict(os.environ, {'GITHUB_EVENT_NAME': 'schedule'}), \
-                     patch('src.main.main', side_effect=AssertionError('no debe regenerar')):
-                    daily.run(day)   # ya publicada: no llama a Gemini
-
-
-class NetlifySchedulerTests(unittest.TestCase):
-    def test_runs_launched_by_netlify_skip_when_edition_is_out(self):
-        import os
-        with tempfile.TemporaryDirectory() as temp:
-            data = Path(temp) / 'data'; newtab = Path(temp) / 'newtab'; data.mkdir(); newtab.mkdir()
-            day = date(2026, 11, 19)
-            (data / '2026-11-19.json').write_text(json.dumps({'degraded': False, 'items': [{'t': 1}]}))
-            env = {'GITHUB_EVENT_NAME': 'workflow_dispatch', 'FROM_SCHEDULER': '1', 'FORCE_GEMINI': '1'}
-            with patch.object(daily, 'DATA', data), patch.object(daily, 'NEWTAB', newtab), \
-                 patch.dict(os.environ, env), patch('src.main.main', side_effect=AssertionError('no debe regenerar')):
-                daily.run(day)
+if __name__ == '__main__':
+    unittest.main()

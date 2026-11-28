@@ -1473,6 +1473,10 @@ def main():
         encoding="utf-8"
     )
 
+    write_web_edition(final_items, daily_snapshot, history)
+
+
+def write_web_edition(final_items, daily_snapshot, history):
     # 8) Render HTML
     # El panel de mercado es accesorio: una API de terceros caida no puede
     # impedir que se publique el radar. Sin el try, un fallo aqui dejaba el
@@ -1483,7 +1487,7 @@ def main():
     except Exception:
         print("MARKET panel FAILED (traceback):")
         traceback.print_exc()
-        market_data = None
+        market_data = {}
 
     # Publicar las mismas cotizaciones ya consultadas para NEXUS NEWTAB.
     # No repetir la consulta a Yahoo/CoinGecko ni llamar a Gemini.
@@ -1494,27 +1498,16 @@ def main():
         print("NEXUS MARKET publication failed (non-blocking):")
         traceback.print_exc()
 
-    page = render_index(final_items, briefing=briefing, snapshot=daily_snapshot, market=market_data, history=history)
+    page = render_index(final_items, briefing=daily_snapshot.get("briefing") or {}, snapshot=daily_snapshot, market=market_data, history=history)
     Path("docs").mkdir(exist_ok=True)
     Path("docs/index.html").write_text(page, encoding="utf-8")
 
-    # 9) Weekly
-    try:
-        from src.weekly import main as weekly_main
-        weekly_main()
-        print("WEEKLY OK -> docs/weekly.html")
-    except Exception:
-        print("WEEKLY FAILED (traceback):")
-        traceback.print_exc()
+    from src.weekly import main as weekly_main
+    weekly_main()
 
-    # 10) Archivo: índice + una página por snapshot. No llama a Gemini.
-    try:
-        from src.archive import write_archive
-        n_days = write_archive(Path("docs"))
-        print(f"ARCHIVO OK -> docs/archivo.html ({n_days} días)")
-    except Exception:
-        print("ARCHIVO FAILED (traceback):")
-        traceback.print_exc()
+    from src.archive import write_archive
+    n_days = write_archive(Path("docs"))
+    print(f"ARCHIVO OK -> docs/archivo.html ({n_days} días)")
 
 
 if __name__ == "__main__":

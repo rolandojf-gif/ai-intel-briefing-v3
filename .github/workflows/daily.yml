@@ -90,6 +90,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # El turno anterior del grupo puede haber publicado desde que se encoló este.
+          ref: ${{ github.ref }}
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -101,8 +104,34 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Identificar el análisis recuperable del día
+        id: edition
+        run: |
+          python - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          from pathlib import Path
+          from src.config import radar_today
+          from src.newtab_daily import gemini_day
+          from src.publication import reusable_snapshot
+          today = radar_today()
+          day = today.isoformat()
+          print(f"analysis={str(gemini_day(today)).lower()}")
+          path = Path(f"docs/data/{day}.json")
+          print(f"day={day}")
+          print(f"ready={str(bool(reusable_snapshot(path, day))).lower()}")
+          PYTHON
+
+      - name: Recuperar el análisis de un intento fallido
+        id: checkpoint
+        if: steps.edition.outputs.ready == 'false' && ((github.event_name == 'schedule' && steps.edition.outputs.analysis == 'true') || (inputs.from_scheduler && inputs.force_gemini && !inputs.force_refresh))
+        uses: actions/cache/restore@v4
+        with:
+          path: docs/data/${{ steps.edition.outputs.day }}.json
+          key: radar-snapshot-v1-${{ steps.edition.outputs.day }}
+
       - name: Generate Gemini/RSS edition
+        id: generate
         env:
+          RADAR_SNAPSHOT_RESTORED: ${{ steps.checkpoint.outputs.cache-hit }}
           FORCE_GEMINI: ${{ (github.event_name != 'workflow_dispatch' || inputs.force_gemini != false) && '1' || '0' }}
           FORCE_GEMINI_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force_refresh && '1' || '0' }}
           FROM_SCHEDULER: ${{ github.event_name == 'workflow_dispatch' && inputs.from_scheduler && '1' || '0' }}
@@ -110,13 +139,14 @@ jobs:
           python -m src.newtab_daily
 
       - name: Commit and push docs
+        env:
+          DATE: ${{ steps.edition.outputs.day }}
         run: |
           git config user.name "ai-intel-bot"
           git config user.email "ai-intel-bot@users.noreply.github.com"
-          DATE=$(python -c "from src.config import radar_today_str; print(radar_today_str())")
           git add docs/index.html docs/weekly.html docs/archivo.html docs/search.json docs/sitemap.xml docs/robots.txt
-          git add docs/newtab/*.json 2>/dev/null || true
-          git add docs/d 2>/dev/null || true
+          git add docs/newtab/*.json
+          git add docs/d
           if [ -f "docs/data/${DATE}.json" ]; then
             git add "docs/data/${DATE}.json"
           fi
@@ -125,9 +155,35 @@ jobs:
             docs/data/*.llm_done \
             docs/data/*.x_cache.json \
             docs/data/image_cache.json 2>/dev/null || true
-          git commit -m "Daily briefing" || echo "No changes"
+          if ! git diff --cached --quiet; then
+            git commit -m "Daily briefing"
+          fi
           git pull --rebase --autostash origin main
           git push origin main
+
+      # Los runners son efímeros. Si falla el HTML o el push, guardar solo
+      # el JSON sano permite que el siguiente intento reconstruya la edición.
+      - name: Validar el análisis tras un fallo de publicación
+        id: recovery
+        if: failure() && steps.generate.outcome != 'skipped'
+        env:
+          DAY: ${{ steps.edition.outputs.day }}
+        run: |
+          python - <<'PYTHON' >> "$GITHUB_OUTPUT"
+          import os
+          from pathlib import Path
+          from src.publication import reusable_snapshot
+          day = os.environ["DAY"]
+          if reusable_snapshot(Path(f"docs/data/{day}.json"), day):
+              print("ready=true")
+          PYTHON
+
+      - name: Conservar el análisis para el siguiente intento
+        if: failure() && steps.recovery.outputs.ready == 'true' && steps.checkpoint.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: docs/data/${{ steps.edition.outputs.day }}.json
+          key: radar-snapshot-v1-${{ steps.edition.outputs.day }}
 
       - name: Telegram
         continue-on-error: true
@@ -141,7 +197,12 @@ jobs:
       # el job acaba en rojo y GitHub avisa por email, en vez de seguir en verde
       # como del 7 al 13 de noviembre.
       - name: Health check
-        run: python -m src.health_check
+        if: (github.event_name == 'schedule' && steps.edition.outputs.analysis == 'true') || (github.event_name == 'workflow_dispatch' && inputs.force_gemini)
+        env:
+          DAY: ${{ steps.edition.outputs.day }}
+        run: |
+          test -s "docs/data/${DAY}.json"
+          python -m src.health_check "$DAY"
 
       # Va despues de publicar: la edicion ya esta fuera. Deja el run en rojo
       # (y el email de GitHub) si fallaron tests que no bloquean.

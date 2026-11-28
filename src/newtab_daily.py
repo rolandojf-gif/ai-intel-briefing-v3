@@ -17,6 +17,8 @@ from urllib.parse import urlsplit, urlunsplit
 
 import yaml
 
+from src.publication import incomplete_outputs, reusable_snapshot
+
 ANCHOR = date(2026, 10, 10)  # día de análisis Gemini existente
 DATA = Path('docs/data')
 NEWTAB = Path('docs/newtab')
@@ -79,12 +81,15 @@ def publish(data: dict) -> None:
     print(f'NEXUS: {data["edition_type"]} -> {NEWTAB / "latest.json"}')
 
 
-def publish_analysis(day: date) -> None:
+def publish_analysis(day: date) -> dict:
     path = DATA / f'{day.isoformat()}.json'
     source = json.loads(path.read_text(encoding='utf-8'))
+    if source.get('date') != day.isoformat():
+        raise ValueError(f'El JSON de análisis no corresponde al {day.isoformat()}')
     source['edition_type'] = 'analysis'
     source['analysis_date'] = source['date']
     publish(source)
+    return source
 
 
 def last_analysis() -> dict | None:
@@ -263,42 +268,51 @@ def publish_rss(day: date) -> bool:
 
 
 def already_published(day: date, analysis: bool) -> bool:
-    """¿Ya salio la edicion de hoy? Para que el segundo intento programado no repita.
-
-    Dia con Gemini: hace falta el snapshot de hoy y que NO este degradado (si la
-    primera ejecucion fallo, la segunda lo reintenta). Dia RSS: basta con la
-    edicion de NEXUS de hoy.
-    """
     stamp = day.isoformat()
     if analysis:
-        try:
-            snap = json.loads((DATA / f'{stamp}.json').read_text(encoding='utf-8'))
-        except (OSError, ValueError):
-            return False
-        return isinstance(snap, dict) and not snap.get('degraded') and bool(snap.get('items'))
+        return bool(reusable_snapshot(DATA / f'{stamp}.json', stamp)) and not incomplete_outputs(DATA.parent, stamp)
     return (NEWTAB / f'{stamp}.json').exists()
+
+
+def rebuild_analysis(day: date, snapshot: dict) -> None:
+    from src.main import write_web_edition
+    from src.memory import load_history
+
+    history = load_history(DATA, today=day.isoformat(), days=10)
+    write_web_edition(snapshot['items'], snapshot, history)
+    publish_analysis(day)
 
 
 def run(day: date, mode: str = 'auto') -> None:
     if mode not in ('auto', 'gemini', 'rss'):
         raise ValueError(f'Modo no válido: {mode}')
-    # Programado de verdad: el cron de GitHub o el programador de Netlify (que
-    # lanza el workflow a mano con from_scheduler). Si la edicion ya salio, no repite.
     scheduled = os.getenv('GITHUB_EVENT_NAME') == 'schedule' or os.getenv('FROM_SCHEDULER') == '1'
-    if mode == 'auto' and scheduled:
-        if already_published(day, gemini_day(day)):
-            print(f'NEXUS: la edición del {day.isoformat()} ya está publicada; este intento no hace nada.')
-            return
     # Ejecución manual: como antes, Gemini por defecto, pero opción sin coste.
     if mode == 'auto' and os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch':
         analysis = os.getenv('FORCE_GEMINI', '1').strip() != '0'
     else:
         analysis = gemini_day(day) if mode == 'auto' else mode == 'gemini'
+    stamp = day.isoformat()
+    retry = mode == 'auto' and scheduled and os.getenv('FORCE_GEMINI_REFRESH') != '1'
+    restored = os.getenv('RADAR_SNAPSHOT_RESTORED') == 'true'
+    if retry and not restored and already_published(day, analysis):
+        print(f'NEXUS: la edición del {stamp} ya está publicada.')
+        return
     if analysis:
-        print(f'NEXUS: {day.isoformat()} edición con Gemini')
-        from src.main import main
-        main()
-        publish_analysis(day)
+        snapshot = reusable_snapshot(DATA / f'{stamp}.json', stamp) if retry else {}
+        if snapshot:
+            print(f'NEXUS: reconstruyendo la publicación del {stamp} desde el JSON guardado.')
+            rebuild_analysis(day, snapshot)
+        else:
+            print(f'NEXUS: {stamp} edición con Gemini')
+            from src.main import main
+            main()
+            # Los días degradados salen con aviso y quedan fuera del archivo.
+            if publish_analysis(day).get('degraded'):
+                return
+        missing = incomplete_outputs(DATA.parent, stamp)
+        if missing:
+            raise RuntimeError(f'Publicación incompleta del {stamp}: {", ".join(missing)}')
     else:
         print(f'NEXUS: {day.isoformat()} edición RSS sin Gemini')
         try:

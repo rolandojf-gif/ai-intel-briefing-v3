@@ -889,7 +889,8 @@ class CoreQualityTests(unittest.TestCase):
     def test_main_writes_archive(self):
         import inspect
         from src import main as main_mod
-        src = inspect.getsource(main_mod.main)
+        self.assertIn("write_web_edition", inspect.getsource(main_mod.main))
+        src = inspect.getsource(main_mod.write_web_edition)
         self.assertIn("write_archive", src)
         self.assertIn("docs/archivo.html", src)
 
