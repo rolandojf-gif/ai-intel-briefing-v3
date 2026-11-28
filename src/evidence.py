@@ -98,10 +98,16 @@ def source_evidence(item, quote):
     return {"source": item.get("source", ""), "url": url, "quote": quote}
 
 
+CUSTOMER_STORY_SECTIONS = {"customer-stories", "case-studies", "customer-story", "case-study"}
+
+
 def primary_source(item):
     url = source_url(item)
     parts = urlsplit(url)
     host = (parts.hostname or "").removeprefix("www.")
+    if CUSTOMER_STORY_SECTIONS.intersection(parts.path.lower().split("/")):
+        # El proveedor atribuye resultados a un cliente en estas secciones.
+        return False
     if host in PRIMARY_HOSTS:
         return True
     account = (item.get("source") or "").removeprefix("X @").lower()
@@ -126,6 +132,14 @@ def qualify_item(item, result):
     kind = result.get("evidence_kind")
     title = item.get("title") or ""
     source_title_es = (result.get("source_title_es") or "").strip()
+    if not percentages_supported(source_title_es, [title]):
+        source_title_es = ""
+    # Si el extracto no cubre las cifras de ambos titulares, usar el título de
+    # la fuente y su traducción. En ese caso la referencia debe ser ese título.
+    headlines = " ".join(item.get(k) or "" for k in ("title_es", "title_en"))
+    if evidence and not percentages_supported(headlines, [evidence["quote"]]):
+        evidence = source_evidence(item, title)
+        item["title_es"], item["title_en"] = source_title_es or title, title
     if not evidence or kind not in LABELS:
         item.update(evidence={}, evidence_kind="unverified",
                     title_es=f"Sin verificar · {source_title_es or title}", title_en=f"Unverified · {title}",

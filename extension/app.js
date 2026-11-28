@@ -132,7 +132,7 @@ function renderMarkets() {
     quotes.forEach(q => {
       const item=el('div','ticker-quote');
       append(item,el('span','ticker-name',q.label),el('span','ticker-price',q.price));
-      append(item,el('span',`ticker-change ${q.available ? q.positive ? 'up':'down' : 'unavailable'}`,q.change||'SIN DATO'));
+      append(item,el('span',`ticker-change ${q.change ? q.positive ? 'up':'down' : 'unavailable'}`,q.change||'SIN DATO'));
       const spark=makeSparkline(q.sparkline,q.positive);
       if (spark) append(item,spark);
       append(band,item);
@@ -156,7 +156,7 @@ function renderMarkets() {
     if(chart)append(spark,chart);
     append(row,spark);
     const price=el('div','company-values');
-    append(price,el('strong','company-price',q.price),el('span',`company-change ${q.available ? q.positive?'up':'down':'unavailable'}`,q.change||'SIN DATO'));
+    append(price,el('strong','company-price',q.price),el('span',`company-change ${q.change ? q.positive?'up':'down':'unavailable'}`,q.change||'SIN DATO'));
     append(row,price);
     append(grid,row);
   });

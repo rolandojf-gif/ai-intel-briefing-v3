@@ -14,7 +14,7 @@ from jinja2 import Environment, select_autoescape
 from markupsafe import Markup
 
 from src.brand import BASE_CSS as BRAND_CSS, HEAD as BRAND_HEAD, HTML_ATTRS, THEME_JS, bi, credits as brand_credits, header as brand_header, seo_head
-from src.evidence import UNVERIFIED, canonical_url, measurement_context, source_url
+from src.evidence import UNVERIFIED, canonical_url, measurement_context, source_evidence, source_url
 from src.config import LEAD_SLOT_COUNT, demote_repeats_from_lead, radar_today_str
 
 
@@ -53,7 +53,7 @@ _EVIDENCE_PREFIX_RE = re.compile(
 
 EVIDENCE_BADGES = {
     "confirmed": ("Confirmado", "Confirmed", "Confirmado por fuente primaria", "Confirmed by primary source"),
-    "reported": ("Según la fuente", "Reported", "Reportado por medio externo", "Reported by external outlet"),
+    "reported": ("Según la fuente", "Reported", "Atribuido a la fuente citada", "Attributed to the cited source"),
     "inference": ("Inferencia", "Inference", "Lectura editorial basada en la fuente", "Editorial reading based on the source"),
     "speculation": ("Hipótesis", "Hypothesis", "Hipótesis, rumor o anuncio en curso", "Hypothesis, rumor, or pending announcement"),
     "unverified": ("Sin verificar", "Unverified", "Sin evidencia verificable en la fuente", "No verifiable evidence in the source"),
@@ -308,6 +308,17 @@ TEMPLATE = ENV.from_string("""
   {%- if it.watch_anchor -%}<a class="watch-link" href="#{{ it.watch_anchor }}">{{ bi("Ver hito","View milestone") }}</a>
   {%- else -%}{{ bi(it.watch_next, it.watch_next_en) }}{%- endif -%}
 {%- endmacro %}
+{%- macro editorial_sources(refs, label_es, label_en) -%}
+  {% if refs -%}
+  <details class="thesis-sources">
+    <summary>{{ bi(label_es, label_en) }} ({{ refs|length }})</summary>
+    {% for ref in refs -%}
+    <blockquote>{{ ref.quote }}</blockquote>
+    <a href="{{ ref.url }}" target="_blank" rel="noopener noreferrer">{{ ref.source or bi("Fuente", "Source") }} ↗</a>
+    {%- endfor %}
+  </details>
+  {%- endif %}
+{%- endmacro %}
 {%- macro measurement(it) -%}
   {% if it.measurement -%}
   <details class="metric-context"><summary>{{ bi("Contexto de la medición","Measurement context") }}</summary>
@@ -439,6 +450,9 @@ TEMPLATE = ENV.from_string("""
   .watch-rail .rail-h>span:first-child::before{background:var(--lime)}
   .rail-h .lbl{font:400 10.5px var(--f-mono);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   .rail-title{font:700 23px/1.1 var(--f-head);text-transform:uppercase;letter-spacing:-.028em;margin:2px 0 10px}
+  .thesis-sources{margin:0 0 16px;font-size:13px;overflow-wrap:anywhere}
+  .thesis-sources summary{cursor:pointer;font-weight:700}
+  .thesis-sources blockquote{margin:12px 0 4px}
   .rail-thesis{font:500 15px/1.52 var(--f-head);margin:0 0 18px}
   .keys{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}
   .keys li{counter-increment:k;display:grid;grid-template-columns:25px 1fr;gap:8px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.48}
@@ -801,11 +815,14 @@ TEMPLATE = ENV.from_string("""
     <aside class="rail">
       <div class="rail-h"><span>{{ bi("El editorial","Editorial") }}</span><span class="lbl">01 / {{ bi("Análisis","Analysis") }}</span></div>
       <h1 class="rail-title">{{ bi("La tesis del día","Thesis of the day") }}</h1>
+      {{ ev_pill({"ev": thesis_badge}) }}
       <p class="rail-thesis">{{ bi(thesis, thesis_en) }}</p>
+      {{ editorial_sources(thesis_sources, "Fuentes de la tesis", "Thesis sources") }}
       {% if key_signals %}
       <div class="rail-h"><span>{{ bi("Claves del día","Key points") }}</span><span class="lbl">{{ bi("Selección","Selection") }}</span></div>
       <ol class="keys">
-        {% for k in key_signals %}<li>{{ bi(k, key_signals_en[loop.index0] if loop.index0 < key_signals_en|length else "") }}</li>{% endfor %}
+        {% for key in key_signals %}<li><div>{{ bi(key.es, key.en) }}
+          {{ editorial_sources(key.refs, "Fuentes de la clave", "Sources for this point") }}</div></li>{% endfor %}
       </ol>
       {% endif %}
       <div class="rail-foot">
@@ -947,14 +964,14 @@ TEMPLATE = ENV.from_string("""
             <a class="tq{% if not m.available %} m-nodata{% endif %}" href="{{ m.url|safe_url }}" target="_blank" rel="noopener noreferrer"{% if copy %} tabindex="-1"{% endif %} title="{{ m.label }} · Investing.com">
               <span class="tq-n">{{ m.label }}</span>
               <span class="tq-p">{{ m.price_str }}</span>
-              {% if m.available %}<span class="m-chg {% if m.positive %}pos{% else %}neg{% endif %}">{{ m.change_str }}</span>{% else %}<span class="m-chg na">n/d</span>{% endif %}
+              {% if m.available and m.change_str %}<span class="m-chg {% if m.positive %}pos{% else %}neg{% endif %}">{{ m.change_str }}</span>{% else %}<span class="m-chg na">n/d</span>{% endif %}
               {{ m.sparkline_svg|safe }}
             </a>
             {% else %}
             <div class="tq{% if not m.available %} m-nodata{% endif %}">
               <span class="tq-n">{{ m.label }}</span>
               <span class="tq-p">{{ m.price_str }}</span>
-              {% if m.available %}<span class="m-chg {% if m.positive %}pos{% else %}neg{% endif %}">{{ m.change_str }}</span>{% else %}<span class="m-chg na">n/d</span>{% endif %}
+              {% if m.available and m.change_str %}<span class="m-chg {% if m.positive %}pos{% else %}neg{% endif %}">{{ m.change_str }}</span>{% else %}<span class="m-chg na">n/d</span>{% endif %}
               {{ m.sparkline_svg|safe }}
             </div>
             {% endif %}
@@ -1424,6 +1441,21 @@ def _archive_cards(history, date, current, needed):
     return _enrich_cards(chosen)
 
 
+def editorial_citations(refs, by_url: dict) -> list[dict]:
+    if not isinstance(refs, list):
+        return []
+    citations = []
+    for ref in refs:
+        if not isinstance(ref, dict):
+            continue
+        article = by_url.get(source_url(ref))
+        if article:
+            citation = source_evidence(article, ref.get("quote"))
+            if citation and citation not in citations:
+                citations.append(citation)
+    return citations
+
+
 def render_index(items, briefing=None, snapshot=None, market=None, nav="daily", root="", archive=None, history=()):
     briefing = briefing or {}
     snapshot = snapshot or {}
@@ -1496,6 +1528,15 @@ def render_index(items, briefing=None, snapshot=None, market=None, nav="daily", 
     ]
     watch_agenda = _watch_agenda(briefing, signals, watch_results)
 
+    references = briefing.get("evidence") or {}
+    by_url = {source_url(it): it for it in items}
+    english = briefing.get("signals_en") or []
+    key_signals = [
+        {"es": clamp_headline(strip_evidence_prefix(es), 180),
+         "en": clamp_headline(strip_evidence_prefix(english[i]), 180) if i < len(english) and isinstance(english[i], str) else "",
+         "refs": editorial_citations(references.get(f"signals.{i}"), by_url)}
+        for i, es in enumerate((briefing.get("signals") or [])[:3]) if isinstance(es, str)
+    ]
     thesis = strip_evidence_prefix(briefing.get("thesis") or "")
     if not thesis:
         sigs = briefing.get("signals") or []
@@ -1529,12 +1570,13 @@ def render_index(items, briefing=None, snapshot=None, market=None, nav="daily", 
         generated_at=snapshot.get("date") or radar_today_str(),
         activity=snapshot.get("activity") or {"label": "ACTIVO", "class": "active"},
         thesis=thesis,
+        thesis_badge=evidence_badge({"title_es": briefing.get("thesis"), "title_en": briefing.get("thesis_en")}),
+        thesis_sources=editorial_citations(references.get("thesis"), by_url) if briefing.get("thesis") else [],
         grid_cards=grid_cards,
         ticker_quotes=_ticker_quotes(market),
         pulse=snapshot.get("pulse") or {},
         has_grid_cards=len(grid_cards) > int(bool(hero)),
-        key_signals=[clamp_headline(strip_evidence_prefix(x), 180) for x in (briefing.get("signals") or []) if isinstance(x, str)][:3],
-        key_signals_en=[clamp_headline(strip_evidence_prefix(x), 180) for x in (briefing.get("signals_en") or []) if isinstance(x, str)][:3],
+        key_signals=key_signals,
         top_entities=[e.get("entity") for e in (snapshot.get("top_entities") or []) if isinstance(e, dict) and e.get("entity")][:6],
         hero=hero,
         context=sidebar_context,

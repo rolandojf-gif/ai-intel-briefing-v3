@@ -844,6 +844,7 @@ def generate_llm_data(
     recent_headlines: list[str] | None = None,
 ) -> tuple[dict, list]:
     global LLM_LAST_ERROR
+    LLM_LAST_ERROR = ""
     if not candidates:
         return {}, []
     llm_payload = []
@@ -869,14 +870,20 @@ def generate_llm_data(
         try:
             cached = json.loads(llm_cache.read_text(encoding="utf-8"))
             cached_fp = cached.get("batch_fingerprint")
-            if cached_fp != current_fp:
+            cached_results = cached.get("results_map")
+            expected_ids = {str(row["id"]) for row in llm_payload}
+            if (cached_fp != current_fp or not isinstance(cached_results, dict)
+                    or cached_results.keys() != expected_ids
+                    or not all(isinstance(row, dict) and row.get("verdict") in {"signal", "context", "noise"}
+                               for row in cached_results.values())):
                 stale_cache = True
                 print("Gemini cache STALE: invalidating.")
             else:
-                results_map = cached.get("results_map", {}) or {}
+                results_map = cached_results
                 briefings = cached.get("briefings", []) or []
                 print("Gemini cache HIT:", llm_cache.name)
         except Exception as e:
+            stale_cache = True
             print("Gemini cache read FAILED:", repr(e))
 
     # Gemini attempt
