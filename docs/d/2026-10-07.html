@@ -259,6 +259,9 @@
   .watch-rail .rail-h>span:first-child::before{background:var(--lime)}
   .rail-h .lbl{font:400 10.5px var(--f-mono);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   .rail-title{font:700 23px/1.1 var(--f-head);text-transform:uppercase;letter-spacing:-.028em;margin:2px 0 10px}
+  .thesis-sources{margin:0 0 16px;font-size:13px;overflow-wrap:anywhere}
+  .thesis-sources summary{cursor:pointer;font-weight:700}
+  .thesis-sources blockquote{margin:12px 0 4px}
   .rail-thesis{font:500 15px/1.52 var(--f-head);margin:0 0 18px}
   .keys{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}
   .keys li{counter-increment:k;display:grid;grid-template-columns:25px 1fr;gap:8px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.48}
@@ -287,7 +290,6 @@
   .side-rail .cx .src img{width:15px;height:15px}
   .side-rail .metric-context{margin:.45rem 0 0;font-size:.84rem}
   .side-rail .metric-context summary{padding:.2rem .65rem;font-size:.8rem}
-  .watch-rail{margin-top:auto}
   .side-rail .watch-agenda{border-top:0;background:transparent}
   .side-rail .watch-row{display:flex;flex-direction:column;gap:5px;padding:10px 0 10px 12px;border-bottom:1px dashed var(--line);border-left:3px solid var(--lime)}
   .side-rail .watch-row:first-child{padding-top:3px}
@@ -379,7 +381,9 @@
 
   .below{margin-top:30px;padding-top:24px;border-top:3px solid var(--ink)}
   .below .section-h{margin:0 0 16px}
-  .below .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .below .grid{display:flex;flex-wrap:wrap;--card-width:calc((100% - 44px)/3)}
+  .below .card{flex:1 1 var(--card-width);min-width:0}
+  .deck.filtered .from-archive{display:none}
   .deck:not(.filtered) .dup,.deck:not(.filtered) .h-filtered,.deck.filtered .h-all{display:none}
   .deck:not(.filtered) .below.no-rest{display:none}
   .deck.filtered .below{order:1;margin-top:0;padding-top:0;border-top:0}
@@ -530,14 +534,15 @@
     .opening .lead{grid-column:1/-1;order:-1}
     .opening[data-cols="2"]{grid-template-columns:300px minmax(0,1fr)}
     .opening[data-cols="2"] .lead{grid-column:auto;order:0}
-    .below .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .below .grid{--card-width:calc((100% - 22px)/2)}
   }
   @media(max-width:860px){
     .opening,.opening[data-cols="2"]{grid-template-columns:1fr}
     .opening .lead,.opening[data-cols="2"] .lead{grid-column:auto;order:-1}
   }
   @media(max-width:720px){
-    .grid,.below .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
+    .below .grid{--card-width:100%}
+    .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
     .vc-arrow{display:none}
     .tq{flex:0 0 170px}
     .pulse{grid-template-columns:1fr}
@@ -617,11 +622,16 @@
     <aside class="rail">
       <div class="rail-h"><span><span class="l-es">El editorial</span><span class="l-en" lang="en">Editorial</span></span><span class="lbl">01 / <span class="l-es">Análisis</span><span class="l-en" lang="en">Analysis</span></span></div>
       <h1 class="rail-title"><span class="l-es">La tesis del día</span><span class="l-en" lang="en">Thesis of the day</span></h1>
+      
       <p class="rail-thesis">Los laboratorios frontier consolidan avances significativos en capacidades de razonamiento matemático y el despliegue de agentes, mientras la infraestructura de compute se expande con nuevos modelos y hardware dedicado.</p>
+      
       
       <div class="rail-h"><span><span class="l-es">Claves del día</span><span class="l-en" lang="en">Key points</span></span><span class="lbl"><span class="l-es">Selección</span><span class="l-en" lang="en">Selection</span></span></div>
       <ol class="keys">
-        <li>OpenAI ha logrado un avance sin precedentes en la resolución de problemas matemáticos, lo que implica una capacidad de razonamiento que altera el panorama de la AGI.</li><li>El uso de agentes de codificación en OpenAI se duplica mensualmente, indicando una aceleración en la automatización del desarrollo de software.</li><li>Google DeepMind y Mistral anuncian nuevos modelos frontier, Gemini 4 Argon y Mistral Large 4, intensificando la competencia por la inteligencia de última generación.</li>
+        <li><div>OpenAI ha logrado un avance sin precedentes en la resolución de problemas matemáticos, lo que implica una capacidad de razonamiento que altera el panorama de la AGI.
+          </div></li><li><div>El uso de agentes de codificación en OpenAI se duplica mensualmente, indicando una aceleración en la automatización del desarrollo de software.
+          </div></li><li><div>Google DeepMind y Mistral anuncian nuevos modelos frontier, Gemini 4 Argon y Mistral Large 4, intensificando la competencia por la inteligencia de última generación.
+          </div></li>
       </ol>
       
       <div class="rail-foot">
@@ -714,18 +724,6 @@
             </div>
           </article>
           
-          <article class="cx" data-topic="geopolitics_power" data-new="1">
-            <div class="cx-body">
-              <span class="cx-theme"><span class="l-es">Geopolítica</span><span class="l-en" lang="en">Geopolitics</span></span>
-              <h3 class="cx-t"><a href="https://www.chinatalk.media/p/china-the-fcc-and-the-logic-of-transceivers" target="_blank" rel="noopener noreferrer"><span class="l-es">Análisis de ChinaTalk sobre la lógica de los transceptores y la política de la FCC.</span><span class="l-en" lang="en">China, the FCC, and the Logic of Transceivers</span></a></h3>
-              <div class="cx-meta">
-                <span class="src"><img src="https://www.google.com/s2/favicons?domain=chinatalk.media&amp;sz=64" alt="" loading="lazy"/>ChinaTalk</span>
-                
-              </div>
-              
-            </div>
-          </article>
-          
         </div>
       </section>
       
@@ -777,6 +775,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=latent.space&amp;sz=64" alt="" loading="lazy"/>Latent Space</span>
               
               
@@ -807,6 +806,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=mistral.ai&amp;sz=64" alt="" loading="lazy"/>Mistral</span>
               <span class="multi">+1</span>
               
@@ -841,6 +841,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" loading="lazy"/>OpenAI</span>
               
               
@@ -871,6 +872,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" loading="lazy"/>OpenAI</span>
               
               
@@ -901,6 +903,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=epoch.ai&amp;sz=64" alt="" loading="lazy"/>Epoch AI</span>
               
               
@@ -931,6 +934,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" loading="lazy"/>OpenAI</span>
               
               
@@ -961,6 +965,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=together.ai&amp;sz=64" alt="" loading="lazy"/>Together AI</span>
               
               
@@ -991,6 +996,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=anthropic.com&amp;sz=64" alt="" loading="lazy"/>Anthropic</span>
               
               
@@ -1021,6 +1027,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=deepmind.google&amp;sz=64" alt="" loading="lazy"/>DeepMind Blog</span>
               
               
@@ -1051,6 +1058,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=huggingface.co&amp;sz=64" alt="" loading="lazy"/>Hugging Face Blog</span>
               
               
@@ -1082,6 +1090,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=stratechery.com&amp;sz=64" alt="" loading="lazy"/>Stratechery</span>
               
               
@@ -1112,6 +1121,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=epoch.ai&amp;sz=64" alt="" loading="lazy"/>Epoch AI</span>
               
               
@@ -1129,6 +1139,37 @@
               
               
               <div class="fact wn"><span class="k"><span class="l-es">Vigilar</span><span class="l-en" lang="en">Watch</span></span><span class="v">Movimientos gubernamentales para diversificar la cadena de suministro de chips o crear reservas estratégicas.</span></div>
+              
+            </div>
+            
+          </div>
+        </article>
+      
+        <article class="card" data-topic="geopolitics_power" data-new="1">
+          <a href="https://www.chinatalk.media/p/china-the-fcc-and-the-logic-of-transceivers" target="_blank" rel="noopener noreferrer">
+            <img class="card-img" src="https://substackcdn.com/image/fetch/$s_!8CjC!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fd5584458-9b09-47b7-8fb1-328ee5ff0b81_2446x1634.png" data-fb="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFOEU3RTEiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0U4RTdFMSIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjQ5OSIgY3k9IjEzOCIgcj0iMTMyIiBmaWxsPSIjRThFN0UxIiBmaWxsLW9wYWNpdHk9Ii4wNyIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjQ5OSIgY3k9IjEzOCIgcng9IjQ0IiByeT0iMTMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxlbGxpcHNlIGN4PSI0OTkiIGN5PSIxMzgiIHJ4PSI4OCIgcnk9IjEzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iNDk5IiB5MT0iNiIgeDI9IjQ5OSIgeTI9IjI3MCIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iMzkyLjUiIHkxPSI2MCIgeDI9IjYwNS41IiB5Mj0iNjAiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM3My4yIiB5MT0iOTgiIHgyPSI2MjQuOCIgeTI9Ijk4IiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxsaW5lIHgxPSIzNjciIHkxPSIxMzgiIHgyPSI2MzEiIHkyPSIxMzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM3My4yIiB5MT0iMTc4IiB4Mj0iNjI0LjgiIHkyPSIxNzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM5Mi41IiB5MT0iMjE2IiB4Mj0iNjA1LjUiIHkyPSIyMTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGNpcmNsZSBjeD0iNTAyLjQiIGN5PSIyNDAuMyIgcj0iNiIgZmlsbD0iI0U4RTdFMSIvPjxjaXJjbGUgY3g9IjUwMi40IiBjeT0iMjQwLjMiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxjaXJjbGUgY3g9IjUyNi41IiBjeT0iMTYyIiByPSI2IiBmaWxsPSIjRThFN0UxIi8+PGNpcmNsZSBjeD0iNTI2LjUiIGN5PSIxNjIiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxjaXJjbGUgY3g9IjUxNC43IiBjeT0iMTY0LjkiIHI9IjYiIGZpbGw9IiNFOEU3RTEiLz48Y2lyY2xlIGN4PSI1MTQuNyIgY3k9IjE2NC45IiByPSIxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjUiLz48Y2lyY2xlIGN4PSI1NTguMiIgY3k9Ijk0LjQiIHI9IjYiIGZpbGw9IiNFOEU3RTEiLz48Y2lyY2xlIGN4PSI1NTguMiIgY3k9Ijk0LjQiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSJ1cmwoI3YpIi8+PHBhdGggZD0iTTE4IDMyVjE4SDMyIE02MDggMThINjIyVjMyIE0xOCAzMjhWMzQySDMyIE02MDggMzQySDYyMlYzMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLW9wYWNpdHk9Ii4yMiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSIxMzUiIGhlaWdodD0iMzAiIGZpbGw9IiMxODE4MTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjMwIiBmaWxsPSIjRThFN0UxIi8+PHRleHQgeD0iNTIiIHk9IjUwIiBmaWxsPSIjRjRGM0VGIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjgiPkdFT1BPTMONVElDQTwvdGV4dD48cmVjdCB4PSI1NDQiIHk9IjI4IiB3aWR0aD0iNjIiIGhlaWdodD0iMzIiIGZpbGw9IiMyNDI0MjEiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48dGV4dCB4PSI1NzUiIHk9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRThFN0UxIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIj41NjwvdGV4dD48cmVjdCB4PSIzNCIgeT0iMjE2IiB3aWR0aD0iNiIgaGVpZ2h0PSI1OCIgZmlsbD0iI0U4RTdFMSIvPjx0ZXh0IHg9IjUyIiB5PSIyNjQiIGZpbGw9IiNGNEYzRUYiIGZvbnQtZmFtaWx5PSInU3BhY2UgR3JvdGVzaycsICdBcmlhbCBOYXJyb3cnLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0NCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9Ii0xIj5DSElOQTwvdGV4dD48cmVjdCB4PSIzNCIgeT0iMjk0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiNFOEU3RTEiLz48dGV4dCB4PSI1NCIgeT0iMzA0IiBmaWxsPSIjQzZDNUJFIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSIuNiI+Q0hJTkFUQUxLPC90ZXh0Pjwvc3ZnPg==" data-fb-en="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFOEU3RTEiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0U4RTdFMSIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjQ5OSIgY3k9IjEzOCIgcj0iMTMyIiBmaWxsPSIjRThFN0UxIiBmaWxsLW9wYWNpdHk9Ii4wNyIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjQ5OSIgY3k9IjEzOCIgcng9IjQ0IiByeT0iMTMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxlbGxpcHNlIGN4PSI0OTkiIGN5PSIxMzgiIHJ4PSI4OCIgcnk9IjEzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iNDk5IiB5MT0iNiIgeDI9IjQ5OSIgeTI9IjI3MCIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iMzkyLjUiIHkxPSI2MCIgeDI9IjYwNS41IiB5Mj0iNjAiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM3My4yIiB5MT0iOTgiIHgyPSI2MjQuOCIgeTI9Ijk4IiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxsaW5lIHgxPSIzNjciIHkxPSIxMzgiIHgyPSI2MzEiIHkyPSIxMzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM3My4yIiB5MT0iMTc4IiB4Mj0iNjI0LjgiIHkyPSIxNzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM5Mi41IiB5MT0iMjE2IiB4Mj0iNjA1LjUiIHkyPSIyMTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGNpcmNsZSBjeD0iNTAyLjQiIGN5PSIyNDAuMyIgcj0iNiIgZmlsbD0iI0U4RTdFMSIvPjxjaXJjbGUgY3g9IjUwMi40IiBjeT0iMjQwLjMiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxjaXJjbGUgY3g9IjUyNi41IiBjeT0iMTYyIiByPSI2IiBmaWxsPSIjRThFN0UxIi8+PGNpcmNsZSBjeD0iNTI2LjUiIGN5PSIxNjIiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxjaXJjbGUgY3g9IjUxNC43IiBjeT0iMTY0LjkiIHI9IjYiIGZpbGw9IiNFOEU3RTEiLz48Y2lyY2xlIGN4PSI1MTQuNyIgY3k9IjE2NC45IiByPSIxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjUiLz48Y2lyY2xlIGN4PSI1NTguMiIgY3k9Ijk0LjQiIHI9IjYiIGZpbGw9IiNFOEU3RTEiLz48Y2lyY2xlIGN4PSI1NTguMiIgY3k9Ijk0LjQiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSJ1cmwoI3YpIi8+PHBhdGggZD0iTTE4IDMyVjE4SDMyIE02MDggMThINjIyVjMyIE0xOCAzMjhWMzQySDMyIE02MDggMzQySDYyMlYzMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLW9wYWNpdHk9Ii4yMiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSIxMzUiIGhlaWdodD0iMzAiIGZpbGw9IiMxODE4MTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjMwIiBmaWxsPSIjRThFN0UxIi8+PHRleHQgeD0iNTIiIHk9IjUwIiBmaWxsPSIjRjRGM0VGIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjgiPkdFT1BPTElUSUNTPC90ZXh0PjxyZWN0IHg9IjU0NCIgeT0iMjgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMiIgZmlsbD0iIzI0MjQyMSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuNiIvPjx0ZXh0IHg9IjU3NSIgeT0iNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNFOEU3RTEiIGZvbnQtZmFtaWx5PSInSmV0QnJhaW5zIE1vbm8nLCB1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiPjU2PC90ZXh0PjxyZWN0IHg9IjM0IiB5PSIyMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjU4IiBmaWxsPSIjRThFN0UxIi8+PHRleHQgeD0iNTIiIHk9IjI2NCIgZmlsbD0iI0Y0RjNFRiIgZm9udC1mYW1pbHk9IidTcGFjZSBHcm90ZXNrJywgJ0FyaWFsIE5hcnJvdycsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ0IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLTEiPkNISU5BPC90ZXh0PjxyZWN0IHg9IjM0IiB5PSIyOTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI0U4RTdFMSIvPjx0ZXh0IHg9IjU0IiB5PSIzMDQiIGZpbGw9IiNDNkM1QkUiIGZvbnQtZmFtaWx5PSInSmV0QnJhaW5zIE1vbm8nLCB1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMuNSIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9Ii42Ij5DSElOQVRBTEs8L3RleHQ+PC9zdmc+" alt="" loading="lazy" referrerpolicy="no-referrer"/>
+          </a>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              <span class="tag"><span class="l-es">Contexto</span><span class="l-en" lang="en">Context</span></span>
+              <span class="src"><img src="https://www.google.com/s2/favicons?domain=chinatalk.media&amp;sz=64" alt="" loading="lazy"/>ChinaTalk</span>
+              
+              
+              <span class="score s-low">56/100</span>
+            </div>
+            <h3 class="card-title">
+              <a href="https://www.chinatalk.media/p/china-the-fcc-and-the-logic-of-transceivers" target="_blank" rel="noopener noreferrer"><span class="l-es">Análisis de ChinaTalk sobre la lógica de los transceptores y la política de la FCC.</span><span class="l-en" lang="en">China, the FCC, and the Logic of Transceivers</span></a>
+            </h3>
+            <div class="sw">Las regulaciones sobre transceptores pueden crear dependencias tecnológicas adicionales o cuellos de botella para el desarrollo del stack de IA chino, afectando su autonomía.</div>
+            
+            
+            <div class="card-foot">
+              
+              <div class="fact pw"><span class="k"><span class="l-es">Impacto</span><span class="l-en" lang="en">Impact</span></span><span class="v">EE.UU. gana influencia reguladora sobre China en componentes clave de infraestructura.</span></div>
+              
+              
+              <div class="fact wn"><span class="k"><span class="l-es">Vigilar</span><span class="l-en" lang="en">Watch</span></span><span class="v">Nuevas regulaciones de la FCC que impacten directamente la importación o uso de componentes chinos.</span></div>
               
             </div>
             

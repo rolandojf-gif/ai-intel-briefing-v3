@@ -259,6 +259,9 @@
   .watch-rail .rail-h>span:first-child::before{background:var(--lime)}
   .rail-h .lbl{font:400 10.5px var(--f-mono);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   .rail-title{font:700 23px/1.1 var(--f-head);text-transform:uppercase;letter-spacing:-.028em;margin:2px 0 10px}
+  .thesis-sources{margin:0 0 16px;font-size:13px;overflow-wrap:anywhere}
+  .thesis-sources summary{cursor:pointer;font-weight:700}
+  .thesis-sources blockquote{margin:12px 0 4px}
   .rail-thesis{font:500 15px/1.52 var(--f-head);margin:0 0 18px}
   .keys{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}
   .keys li{counter-increment:k;display:grid;grid-template-columns:25px 1fr;gap:8px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.48}
@@ -287,7 +290,6 @@
   .side-rail .cx .src img{width:15px;height:15px}
   .side-rail .metric-context{margin:.45rem 0 0;font-size:.84rem}
   .side-rail .metric-context summary{padding:.2rem .65rem;font-size:.8rem}
-  .watch-rail{margin-top:auto}
   .side-rail .watch-agenda{border-top:0;background:transparent}
   .side-rail .watch-row{display:flex;flex-direction:column;gap:5px;padding:10px 0 10px 12px;border-bottom:1px dashed var(--line);border-left:3px solid var(--lime)}
   .side-rail .watch-row:first-child{padding-top:3px}
@@ -379,7 +381,9 @@
 
   .below{margin-top:30px;padding-top:24px;border-top:3px solid var(--ink)}
   .below .section-h{margin:0 0 16px}
-  .below .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .below .grid{display:flex;flex-wrap:wrap;--card-width:calc((100% - 44px)/3)}
+  .below .card{flex:1 1 var(--card-width);min-width:0}
+  .deck.filtered .from-archive{display:none}
   .deck:not(.filtered) .dup,.deck:not(.filtered) .h-filtered,.deck.filtered .h-all{display:none}
   .deck:not(.filtered) .below.no-rest{display:none}
   .deck.filtered .below{order:1;margin-top:0;padding-top:0;border-top:0}
@@ -530,14 +534,15 @@
     .opening .lead{grid-column:1/-1;order:-1}
     .opening[data-cols="2"]{grid-template-columns:300px minmax(0,1fr)}
     .opening[data-cols="2"] .lead{grid-column:auto;order:0}
-    .below .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .below .grid{--card-width:calc((100% - 22px)/2)}
   }
   @media(max-width:860px){
     .opening,.opening[data-cols="2"]{grid-template-columns:1fr}
     .opening .lead,.opening[data-cols="2"] .lead{grid-column:auto;order:-1}
   }
   @media(max-width:720px){
-    .grid,.below .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
+    .below .grid{--card-width:100%}
+    .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
     .vc-arrow{display:none}
     .tq{flex:0 0 170px}
     .pulse{grid-template-columns:1fr}
@@ -612,11 +617,32 @@
     <aside class="rail">
       <div class="rail-h"><span><span class="l-es">El editorial</span><span class="l-en" lang="en">Editorial</span></span><span class="lbl">01 / <span class="l-es">Análisis</span><span class="l-en" lang="en">Analysis</span></span></div>
       <h1 class="rail-title"><span class="l-es">La tesis del día</span><span class="l-en" lang="en">Thesis of the day</span></h1>
+      <span class="ev-pill ev-inference" title="Lectura editorial basada en la fuente"><span class="l-es">Inferencia</span><span class="l-en" lang="en">Inference</span></span>
       <p class="rail-thesis"><span class="l-es">Las defensas de GPT-6.2 parecen más robustas: en pruebas adaptativas, la tasa de éxito al extraer su razonamiento protegido cayó del 54 % al 0,2 %.</span><span class="l-en" lang="en">GPT-6.2’s defenses appear stronger: in adaptive tests, the success rate for extracting protected reasoning fell from 54% to 0.2%.</span></p>
+      <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la tesis</span><span class="l-en" lang="en">Thesis sources</span> (1)</summary>
+    <blockquote>OpenAI has significantly strengthened safeguards against extracting internal reasoning from GPT-6.2 Astra and GPT-6.2 Sol. In adaptive red-teaming tests, the success rate for extracting protected reasoning fell from 54 percent to 0.2 percent.</blockquote>
+    <a href="https://the-decoder.com/openai-makes-it-much-harder-for-attackers-to-extract-how-its-latest-ai-models-think/" target="_blank" rel="noopener noreferrer">The Decoder ↗</a>
+  </details>
       
       <div class="rail-h"><span><span class="l-es">Claves del día</span><span class="l-en" lang="en">Key points</span></span><span class="lbl"><span class="l-es">Selección</span><span class="l-en" lang="en">Selection</span></span></div>
       <ol class="keys">
-        <li><span class="l-es">Google DeepMind exhibe capacidades de codificación de Gemini 4 Neon con un simulador 3D.</span><span class="l-en" lang="en">Google DeepMind showcases Gemini 4 Neon&#39;s coding capabilities with a 3D simulator.</span></li><li><span class="l-es">Un matemático de Anthropic afirma haber resuelto la Hipótesis de Riemann con la ayuda de Claude.</span><span class="l-en" lang="en">An Anthropic mathematician claims to have solved the Riemann Hypothesis with the help of Claude.</span></li><li><span class="l-es">NVIDIA enfrenta inestabilidad con la salida de Jensen Huang, impactando la estrategia de chips.</span><span class="l-en" lang="en">NVIDIA faces instability with Jensen Huang&#39;s departure, impacting chip strategy.</span></li>
+        <li><div><span class="l-es">Google DeepMind exhibe capacidades de codificación de Gemini 4 Neon con un simulador 3D.</span><span class="l-en" lang="en">Google DeepMind showcases Gemini 4 Neon&#39;s coding capabilities with a 3D simulator.</span>
+          <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la clave</span><span class="l-en" lang="en">Sources for this point</span> (1)</summary>
+    <blockquote>Gemini 4 Neon coded a ski simulator based on real Mont Blanc terrain. Built in @Antigravity with custom shaders and zero pre-made 3D models, it renders carved snow and avalanches live. Try it now →</blockquote>
+    <a href="https://x.com/GoogleDeepMind/status/2123826572385833119" target="_blank" rel="noopener noreferrer">X @GoogleDeepMind ↗</a>
+  </details></div></li><li><div><span class="l-es">Un matemático de Anthropic afirma haber resuelto la Hipótesis de Riemann con la ayuda de Claude.</span><span class="l-en" lang="en">An Anthropic mathematician claims to have solved the Riemann Hypothesis with the help of Claude.</span>
+          <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la clave</span><span class="l-en" lang="en">Sources for this point</span> (1)</summary>
+    <blockquote>Anthropic mathematician Levent Alpöge claims he has proved the Riemann hypothesis, one of mathematics&#39;s most notoriously difficult problems, with the help of Claude, cracking a puzzle that has eluded some of the world&#39;s best mathematicians for decades.</blockquote>
+    <a href="https://www.theverge.com/ai-artificial-intelligence/1010051/anthropic-riemann-hypothesis-millennium-prize-problem" target="_blank" rel="noopener noreferrer">The Verge AI ↗</a>
+  </details></div></li><li><div><span class="l-es">NVIDIA enfrenta inestabilidad con la salida de Jensen Huang, impactando la estrategia de chips.</span><span class="l-en" lang="en">NVIDIA faces instability with Jensen Huang&#39;s departure, impacting chip strategy.</span>
+          <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la clave</span><span class="l-en" lang="en">Sources for this point</span> (1)</summary>
+    <blockquote>In the midst of dealing with the fallout from its ouster of CEO Jensen Huang, Nvidia delivered its latest earnings report this week, with healthy growth and promises that the good times will continue.</blockquote>
+    <a href="https://techcrunch.com/podcast/the-fallout-from-nvidias-jensen-huang-scandal-continues/" target="_blank" rel="noopener noreferrer">TechCrunch AI ↗</a>
+  </details></div></li>
       </ol>
       
       <div class="rail-foot">
@@ -675,7 +701,7 @@
         <div class="lead-foot">
           <div class="lead-foot-l">
             <span class="src"><img src="https://www.google.com/s2/favicons?domain=the-decoder.com&amp;sz=64" alt="" loading="lazy"/>The Decoder</span>
-            <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+            <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
             
             <div class="ents"><span class="ent">OpenAI</span></div>
             
@@ -699,7 +725,7 @@
               <h3 class="cx-t"><a href="https://artificialanalysis.ai/articles/inkling-2-mini" target="_blank" rel="noopener noreferrer"><span class="l-es">Thinking Machines lanza Inkling 2 Mini, un transformer de pesos abiertos</span><span class="l-en" lang="en">Thinking Machines releases Inkling 2 Mini, an open-weights looped transformer</span></a></h3>
               <div class="cx-meta">
                 <span class="src"><img src="https://www.google.com/s2/favicons?domain=artificialanalysis.ai&amp;sz=64" alt="" loading="lazy"/>Artificial Analysis</span>
-                <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+                <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               </div>
               
             </div>
@@ -717,18 +743,6 @@
     <blockquote><span class="l-es">Mantén la misma voz en todo el producto, cambia su tono con una instrucción en lenguaje natural y alterna entre 10 idiomas, con el primer audio en tan solo 97 ms.</span><span class="l-en" lang="en">Keep one voice across your product, change its tone with a plain-language instruction and move it between 10 languages, with first audio in as little as 97ms.</span></blockquote>
     <a href="https://www.together.ai/blog/qwen3-tts" target="_blank" rel="noopener noreferrer">Together AI ↗</a>
   </details>
-            </div>
-          </article>
-          
-          <article class="cx" data-topic="agents_automation" data-new="1">
-            <div class="cx-body">
-              <span class="cx-theme"><span class="l-es">Agentes</span><span class="l-en" lang="en">Agents</span></span>
-              <h3 class="cx-t"><a href="https://stratechery.com/2026/down-in-dc/" target="_blank" rel="noopener noreferrer"><span class="l-es">Stratechery analiza debates sobre agentes de IA en Washington D.C.</span><span class="l-en" lang="en">Stratechery analyzes debates on AI agents in Washington D.C.</span></a></h3>
-              <div class="cx-meta">
-                <span class="src"><img src="https://www.google.com/s2/favicons?domain=stratechery.com&amp;sz=64" alt="" loading="lazy"/>Stratechery</span>
-                <span class="ev-pill ev-inference" title="Lectura editorial basada en la fuente"><span class="l-es">Inferencia</span><span class="l-en" lang="en">Inference</span></span>
-              </div>
-              
             </div>
           </article>
           
@@ -808,9 +822,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=the-decoder.com&amp;sz=64" alt="" loading="lazy"/>The Decoder</span>
               <span class="multi">+2</span>
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-95">99/100</span>
             </div>
             <h3 class="card-title">
@@ -846,6 +861,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=techcrunch.com&amp;sz=64" alt="" loading="lazy"/>TechCrunch AI</span>
               
               <span class="ev-pill ev-speculation" title="Hipótesis, rumor o anuncio en curso"><span class="l-es">Hipótesis</span><span class="l-en" lang="en">Hypothesis</span></span>
@@ -876,9 +892,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=latent.space&amp;sz=64" alt="" loading="lazy"/>Latent Space</span>
               <span class="multi">+1</span>
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-95">97/100</span>
             </div>
             <h3 class="card-title">
@@ -910,9 +927,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=x.com&amp;sz=64" alt="" loading="lazy"/>@gdb</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-95">96/100</span>
             </div>
             <h3 class="card-title">
@@ -944,9 +962,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=theverge.com&amp;sz=64" alt="" loading="lazy"/>The Verge AI</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-95">95/100</span>
             </div>
             <h3 class="card-title">
@@ -974,6 +993,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=deepmind.google&amp;sz=64" alt="" loading="lazy"/>@GoogleDeepMind</span>
               
               <span class="ev-pill ev-confirmed" title="Confirmado por fuente primaria"><span class="l-es">Confirmado</span><span class="l-en" lang="en">Confirmed</span></span>
@@ -1004,9 +1024,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=arstechnica.com&amp;sz=64" alt="" loading="lazy"/>Ars Technica AI</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-88">88/100</span>
             </div>
             <h3 class="card-title">
@@ -1034,6 +1055,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=signal.org&amp;sz=64" alt="" loading="lazy"/>Hacker News</span>
               
               <span class="ev-pill ev-inference" title="Lectura editorial basada en la fuente"><span class="l-es">Inferencia</span><span class="l-en" lang="en">Inference</span></span>
@@ -1065,6 +1087,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=finance.yahoo.com&amp;sz=64" alt="" loading="lazy"/>Yahoo Finance (AI &amp; semis)</span>
               
               <span class="ev-pill ev-speculation" title="Hipótesis, rumor o anuncio en curso"><span class="l-es">Hipótesis</span><span class="l-en" lang="en">Hypothesis</span></span>
@@ -1095,9 +1118,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" loading="lazy"/>OpenAI</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-70">76/100</span>
             </div>
             <h3 class="card-title">
@@ -1126,6 +1150,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=reuters.com&amp;sz=64" alt="" loading="lazy"/>Reuters AI</span>
               
               <span class="ev-pill ev-speculation" title="Hipótesis, rumor o anuncio en curso"><span class="l-es">Hipótesis</span><span class="l-en" lang="en">Hypothesis</span></span>
@@ -1156,6 +1181,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" loading="lazy"/>OpenAI</span>
               
               <span class="ev-pill ev-speculation" title="Hipótesis, rumor o anuncio en curso"><span class="l-es">Hipótesis</span><span class="l-en" lang="en">Hypothesis</span></span>
@@ -1173,6 +1199,35 @@
               
               
               <div class="fact wn"><span class="k"><span class="l-es">Vigilar</span><span class="l-en" lang="en">Watch</span></span><span class="v"><span class="l-es">Modelos de IA mostrando mejoras significativas en las puntuaciones de MedChemBench.</span><span class="l-en" lang="en">AI models showing significant improvements in MedChemBench scores.</span></span></div>
+              
+            </div>
+            
+          </div>
+        </article>
+      
+        <article class="card" data-topic="agents_automation" data-new="1">
+          <a href="https://stratechery.com/2026/down-in-dc/" target="_blank" rel="noopener noreferrer">
+            <img class="card-img" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/GettyImages-2305929129.jpg?resize=1700%2C1133&amp;ssl=1" data-fb="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzNEQzOTkiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzM0RDM5OSIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxsaW5lIHgxPSIzNTciIHkxPSI3MyIgeDI9IjQxOCIgeTI9IjUxIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIuMzgiLz48bGluZSB4MT0iMzU3IiB5MT0iNzMiIHgyPSIzMzMiIHkyPSIxNDAiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzNTciIHkxPSI3MyIgeDI9IjM5NiIgeTI9IjE0MSIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iLjM4Ii8+PGxpbmUgeDE9IjQxOCIgeTE9IjUxIiB4Mj0iMzk2IiB5Mj0iMTQxIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIuMzgiLz48bGluZSB4MT0iNTE3IiB5MT0iMzAiIHgyPSI1OTgiIHkyPSI3MiIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iLjM4Ii8+PGxpbmUgeDE9IjUxNyIgeTE9IjMwIiB4Mj0iNDgyIiB5Mj0iMTIxIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIuMzgiLz48bGluZSB4MT0iNTk4IiB5MT0iNzIiIHgyPSI1NDkiIHkyPSIxNTYiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzMzMiIHkxPSIxNDAiIHgyPSIzOTYiIHkyPSIxNDEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzMzMiIHkxPSIxNDAiIHgyPSIzNDEiIHkyPSIyMzgiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzOTYiIHkxPSIxNDEiIHgyPSI0NDAiIHkyPSIyMTkiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0ODIiIHkxPSIxMjEiIHgyPSI1NDkiIHkyPSIxNTYiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0ODIiIHkxPSIxMjEiIHgyPSI0ODYiIHkyPSIxOTEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI1NDkiIHkxPSIxNTYiIHgyPSI0ODYiIHkyPSIxOTEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI1NDkiIHkxPSIxNTYiIHgyPSI1OTQiIHkyPSIyMjciIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzNDEiIHkxPSIyMzgiIHgyPSI0NDAiIHkyPSIyMTkiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0NDAiIHkxPSIyMTkiIHgyPSI0ODYiIHkyPSIxOTEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0ODYiIHkxPSIxOTEiIHgyPSI1OTQiIHkyPSIyMjciIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxjaXJjbGUgY3g9IjM1NyIgY3k9IjczIiByPSIxMSIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjk1Ii8+PGNpcmNsZSBjeD0iMzU3IiBjeT0iNzMiIHI9IjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS40IiBvcGFjaXR5PSIuNCIvPjxjaXJjbGUgY3g9IjQxOCIgY3k9IjUxIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjUxNyIgY3k9IjMwIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjU5OCIgY3k9IjcyIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjMzMyIgY3k9IjE0MCIgcj0iMTEiIGZpbGw9IiMzNEQzOTkiIG9wYWNpdHk9Ii45NSIvPjxjaXJjbGUgY3g9IjMzMyIgY3k9IjE0MCIgcj0iMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjQiIG9wYWNpdHk9Ii40Ii8+PGNpcmNsZSBjeD0iMzk2IiBjeT0iMTQxIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjQ4MiIgY3k9IjEyMSIgcj0iNiIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjYiLz48Y2lyY2xlIGN4PSI1NDkiIGN5PSIxNTYiIHI9IjYiIGZpbGw9IiMzNEQzOTkiIG9wYWNpdHk9Ii42Ii8+PGNpcmNsZSBjeD0iMzQxIiBjeT0iMjM4IiByPSIxMSIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjk1Ii8+PGNpcmNsZSBjeD0iMzQxIiBjeT0iMjM4IiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjEuNCIgb3BhY2l0eT0iLjQiLz48Y2lyY2xlIGN4PSI0NDAiIGN5PSIyMTkiIHI9IjYiIGZpbGw9IiMzNEQzOTkiIG9wYWNpdHk9Ii42Ii8+PGNpcmNsZSBjeD0iNDg2IiBjeT0iMTkxIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjU5NCIgY3k9IjIyNyIgcj0iNiIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjYiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCN2KSIvPjxwYXRoIGQ9Ik0xOCAzMlYxOEgzMiBNNjA4IDE4SDYyMlYzMiBNMTggMzI4VjM0MkgzMiBNNjA4IDM0Mkg2MjJWMzI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHJlY3QgeD0iMzQiIHk9IjMwIiB3aWR0aD0iOTYiIGhlaWdodD0iMzAiIGZpbGw9IiMxODE4MTYiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjMwIiBmaWxsPSIjMzREMzk5Ii8+PHRleHQgeD0iNTIiIHk9IjUwIiBmaWxsPSIjRjRGM0VGIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjgiPkFHRU5URVM8L3RleHQ+PHJlY3QgeD0iNTQ0IiB5PSIyOCIgd2lkdGg9IjYyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMjQyNDIxIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS42Ii8+PHRleHQgeD0iNTc1IiB5PSI1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0U4RTdFMSIgZm9udC1mYW1pbHk9IidKZXRCcmFpbnMgTW9ubycsIHVpLW1vbm9zcGFjZSwgTWVubG8sIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCI+NjA8L3RleHQ+PHJlY3QgeD0iMzQiIHk9IjIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNTgiIGZpbGw9IiMzNEQzOTkiLz48dGV4dCB4PSI1MiIgeT0iMjY0IiBmaWxsPSIjRjRGM0VGIiBmb250LWZhbWlseT0iJ1NwYWNlIEdyb3Rlc2snLCAnQXJpYWwgTmFycm93JywgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNDQiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSItMSI+U1RSQVRFQ0hFUlk8L3RleHQ+PHJlY3QgeD0iMzQiIHk9IjI5NCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjMzREMzk5Ii8+PHRleHQgeD0iNTQiIHk9IjMwNCIgZmlsbD0iI0M2QzVCRSIgZm9udC1mYW1pbHk9IidKZXRCcmFpbnMgTW9ubycsIHVpLW1vbm9zcGFjZSwgTWVubG8sIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMy41IiBmb250LXdlaWdodD0iNjAwIiBsZXR0ZXItc3BhY2luZz0iLjYiPlNUUkFURUNIRVJZPC90ZXh0Pjwvc3ZnPg==" data-fb-en="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMzNEQzOTkiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iIzM0RDM5OSIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxsaW5lIHgxPSIzNTciIHkxPSI3MyIgeDI9IjQxOCIgeTI9IjUxIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIuMzgiLz48bGluZSB4MT0iMzU3IiB5MT0iNzMiIHgyPSIzMzMiIHkyPSIxNDAiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzNTciIHkxPSI3MyIgeDI9IjM5NiIgeTI9IjE0MSIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iLjM4Ii8+PGxpbmUgeDE9IjQxOCIgeTE9IjUxIiB4Mj0iMzk2IiB5Mj0iMTQxIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIuMzgiLz48bGluZSB4MT0iNTE3IiB5MT0iMzAiIHgyPSI1OTgiIHkyPSI3MiIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iLjM4Ii8+PGxpbmUgeDE9IjUxNyIgeTE9IjMwIiB4Mj0iNDgyIiB5Mj0iMTIxIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIuMzgiLz48bGluZSB4MT0iNTk4IiB5MT0iNzIiIHgyPSI1NDkiIHkyPSIxNTYiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzMzMiIHkxPSIxNDAiIHgyPSIzOTYiIHkyPSIxNDEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzMzMiIHkxPSIxNDAiIHgyPSIzNDEiIHkyPSIyMzgiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzOTYiIHkxPSIxNDEiIHgyPSI0NDAiIHkyPSIyMTkiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0ODIiIHkxPSIxMjEiIHgyPSI1NDkiIHkyPSIxNTYiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0ODIiIHkxPSIxMjEiIHgyPSI0ODYiIHkyPSIxOTEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI1NDkiIHkxPSIxNTYiIHgyPSI0ODYiIHkyPSIxOTEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI1NDkiIHkxPSIxNTYiIHgyPSI1OTQiIHkyPSIyMjciIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSIzNDEiIHkxPSIyMzgiIHgyPSI0NDAiIHkyPSIyMTkiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0NDAiIHkxPSIyMTkiIHgyPSI0ODYiIHkyPSIxOTEiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxsaW5lIHgxPSI0ODYiIHkxPSIxOTEiIHgyPSI1OTQiIHkyPSIyMjciIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9Ii4zOCIvPjxjaXJjbGUgY3g9IjM1NyIgY3k9IjczIiByPSIxMSIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjk1Ii8+PGNpcmNsZSBjeD0iMzU3IiBjeT0iNzMiIHI9IjIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzNEQzOTkiIHN0cm9rZS13aWR0aD0iMS40IiBvcGFjaXR5PSIuNCIvPjxjaXJjbGUgY3g9IjQxOCIgY3k9IjUxIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjUxNyIgY3k9IjMwIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjU5OCIgY3k9IjcyIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjMzMyIgY3k9IjE0MCIgcj0iMTEiIGZpbGw9IiMzNEQzOTkiIG9wYWNpdHk9Ii45NSIvPjxjaXJjbGUgY3g9IjMzMyIgY3k9IjE0MCIgcj0iMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjQiIG9wYWNpdHk9Ii40Ii8+PGNpcmNsZSBjeD0iMzk2IiBjeT0iMTQxIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjQ4MiIgY3k9IjEyMSIgcj0iNiIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjYiLz48Y2lyY2xlIGN4PSI1NDkiIGN5PSIxNTYiIHI9IjYiIGZpbGw9IiMzNEQzOTkiIG9wYWNpdHk9Ii42Ii8+PGNpcmNsZSBjeD0iMzQxIiBjeT0iMjM4IiByPSIxMSIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjk1Ii8+PGNpcmNsZSBjeD0iMzQxIiBjeT0iMjM4IiByPSIyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzREMzk5IiBzdHJva2Utd2lkdGg9IjEuNCIgb3BhY2l0eT0iLjQiLz48Y2lyY2xlIGN4PSI0NDAiIGN5PSIyMTkiIHI9IjYiIGZpbGw9IiMzNEQzOTkiIG9wYWNpdHk9Ii42Ii8+PGNpcmNsZSBjeD0iNDg2IiBjeT0iMTkxIiByPSI2IiBmaWxsPSIjMzREMzk5IiBvcGFjaXR5PSIuNiIvPjxjaXJjbGUgY3g9IjU5NCIgY3k9IjIyNyIgcj0iNiIgZmlsbD0iIzM0RDM5OSIgb3BhY2l0eT0iLjYiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCN2KSIvPjxwYXRoIGQ9Ik0xOCAzMlYxOEgzMiBNNjA4IDE4SDYyMlYzMiBNMTggMzI4VjM0MkgzMiBNNjA4IDM0Mkg2MjJWMzI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHJlY3QgeD0iMzQiIHk9IjMwIiB3aWR0aD0iOTIiIGhlaWdodD0iMzAiIGZpbGw9IiMxODE4MTYiIHN0cm9rZT0iIzM0RDM5OSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjMwIiBmaWxsPSIjMzREMzk5Ii8+PHRleHQgeD0iNTIiIHk9IjUwIiBmaWxsPSIjRjRGM0VGIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjgiPkFHRU5UUzwvdGV4dD48cmVjdCB4PSI1NDQiIHk9IjI4IiB3aWR0aD0iNjIiIGhlaWdodD0iMzIiIGZpbGw9IiMyNDI0MjEiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48dGV4dCB4PSI1NzUiIHk9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRThFN0UxIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIj42MDwvdGV4dD48cmVjdCB4PSIzNCIgeT0iMjE2IiB3aWR0aD0iNiIgaGVpZ2h0PSI1OCIgZmlsbD0iIzM0RDM5OSIvPjx0ZXh0IHg9IjUyIiB5PSIyNjQiIGZpbGw9IiNGNEYzRUYiIGZvbnQtZmFtaWx5PSInU3BhY2UgR3JvdGVzaycsICdBcmlhbCBOYXJyb3cnLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI0NCIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9Ii0xIj5TVFJBVEVDSEVSWTwvdGV4dD48cmVjdCB4PSIzNCIgeT0iMjk0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiMzNEQzOTkiLz48dGV4dCB4PSI1NCIgeT0iMzA0IiBmaWxsPSIjQzZDNUJFIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSIuNiI+U1RSQVRFQ0hFUlk8L3RleHQ+PC9zdmc+" alt="" loading="lazy" referrerpolicy="no-referrer"/>
+          </a>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              <span class="tag"><span class="l-es">Contexto</span><span class="l-en" lang="en">Context</span></span>
+              <span class="src"><img src="https://www.google.com/s2/favicons?domain=stratechery.com&amp;sz=64" alt="" loading="lazy"/>Stratechery</span>
+              
+              <span class="ev-pill ev-inference" title="Lectura editorial basada en la fuente"><span class="l-es">Inferencia</span><span class="l-en" lang="en">Inference</span></span>
+              <span class="score s-low">60/100</span>
+            </div>
+            <h3 class="card-title">
+              <a href="https://stratechery.com/2026/down-in-dc/" target="_blank" rel="noopener noreferrer"><span class="l-es">Stratechery analiza debates sobre agentes de IA en Washington D.C.</span><span class="l-en" lang="en">Stratechery analyzes debates on AI agents in Washington D.C.</span></a>
+            </h3>
+            
+            
+            
+            <div class="card-foot">
+              
+              <div class="fact pw"><span class="k"><span class="l-es">Impacto</span><span class="l-en" lang="en">Impact</span></span><span class="v"><span class="l-es">Ofrece una perspectiva analítica sobre las discusiones regulatorias y de impacto de los agentes de IA en la capital política.</span><span class="l-en" lang="en">Offers an analytical perspective on regulatory and impact discussions of AI agents in the political capital.</span></span></div>
+              
               
             </div>
             

@@ -259,6 +259,9 @@
   .watch-rail .rail-h>span:first-child::before{background:var(--lime)}
   .rail-h .lbl{font:400 10.5px var(--f-mono);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   .rail-title{font:700 23px/1.1 var(--f-head);text-transform:uppercase;letter-spacing:-.028em;margin:2px 0 10px}
+  .thesis-sources{margin:0 0 16px;font-size:13px;overflow-wrap:anywhere}
+  .thesis-sources summary{cursor:pointer;font-weight:700}
+  .thesis-sources blockquote{margin:12px 0 4px}
   .rail-thesis{font:500 15px/1.52 var(--f-head);margin:0 0 18px}
   .keys{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}
   .keys li{counter-increment:k;display:grid;grid-template-columns:25px 1fr;gap:8px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.48}
@@ -287,7 +290,6 @@
   .side-rail .cx .src img{width:15px;height:15px}
   .side-rail .metric-context{margin:.45rem 0 0;font-size:.84rem}
   .side-rail .metric-context summary{padding:.2rem .65rem;font-size:.8rem}
-  .watch-rail{margin-top:auto}
   .side-rail .watch-agenda{border-top:0;background:transparent}
   .side-rail .watch-row{display:flex;flex-direction:column;gap:5px;padding:10px 0 10px 12px;border-bottom:1px dashed var(--line);border-left:3px solid var(--lime)}
   .side-rail .watch-row:first-child{padding-top:3px}
@@ -379,7 +381,9 @@
 
   .below{margin-top:30px;padding-top:24px;border-top:3px solid var(--ink)}
   .below .section-h{margin:0 0 16px}
-  .below .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .below .grid{display:flex;flex-wrap:wrap;--card-width:calc((100% - 44px)/3)}
+  .below .card{flex:1 1 var(--card-width);min-width:0}
+  .deck.filtered .from-archive{display:none}
   .deck:not(.filtered) .dup,.deck:not(.filtered) .h-filtered,.deck.filtered .h-all{display:none}
   .deck:not(.filtered) .below.no-rest{display:none}
   .deck.filtered .below{order:1;margin-top:0;padding-top:0;border-top:0}
@@ -530,14 +534,15 @@
     .opening .lead{grid-column:1/-1;order:-1}
     .opening[data-cols="2"]{grid-template-columns:300px minmax(0,1fr)}
     .opening[data-cols="2"] .lead{grid-column:auto;order:0}
-    .below .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .below .grid{--card-width:calc((100% - 22px)/2)}
   }
   @media(max-width:860px){
     .opening,.opening[data-cols="2"]{grid-template-columns:1fr}
     .opening .lead,.opening[data-cols="2"] .lead{grid-column:auto;order:-1}
   }
   @media(max-width:720px){
-    .grid,.below .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
+    .below .grid{--card-width:100%}
+    .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
     .vc-arrow{display:none}
     .tq{flex:0 0 170px}
     .pulse{grid-template-columns:1fr}
@@ -612,11 +617,32 @@
     <aside class="rail">
       <div class="rail-h"><span><span class="l-es">El editorial</span><span class="l-en" lang="en">Editorial</span></span><span class="lbl">01 / <span class="l-es">Análisis</span><span class="l-en" lang="en">Analysis</span></span></div>
       <h1 class="rail-title"><span class="l-es">La tesis del día</span><span class="l-en" lang="en">Thesis of the day</span></h1>
+      
       <p class="rail-thesis"><span class="l-es">Chips Blackwell de Nvidia, prohibidos en China, detectados en centro de datos ligado a Alice Huang. Inferencia · La aparición de chips Blackwell en China pese a las restricciones confirma la dificultad de los controles de exportación y la persistencia del desafío chino para adquirir hardware avanzado.</span><span class="l-en" lang="en">Signal in focus · Reported · Banned Nvidia Blackwell chips detected at China data center linked to Alice Huang. Inference · The appearance of Blackwell chips in China despite restrictions confirms the difficulty of export controls and China&#39;s persistent challenge in acquiring advanced hardware.</span></p>
+      <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la tesis</span><span class="l-en" lang="en">Thesis sources</span> (1)</summary>
+    <blockquote>Nvidia Blackwell Chips Turn Up at China Site Tied to Alice Huang Bloomberg.com</blockquote>
+    <a href="https://www.bloomberg.com/news/articles/2026-11-27/nvidia-blackwell-chips-turn-up-at-china-site-tied-to-alice-huang" target="_blank" rel="noopener noreferrer">Bloomberg Tech ↗</a>
+  </details>
       
       <div class="rail-h"><span><span class="l-es">Claves del día</span><span class="l-en" lang="en">Key points</span></span><span class="lbl"><span class="l-es">Selección</span><span class="l-en" lang="en">Selection</span></span></div>
       <ol class="keys">
-        <li><span class="l-es">Nvidia suspende envíos de chips a Sudeste Asiático por presión de EE. UU. para aislar a China.</span><span class="l-en" lang="en">Nvidia halts chip shipments to Southeast Asia due to US pressure to isolate China.</span></li><li><span class="l-es">OpenAI valida en laboratorio la capacidad de GPT-6 para diseñar proteínas sin modelos biológicos especializados.</span><span class="l-en" lang="en">OpenAI wet lab validates GPT-6&#39;s intrinsic protein design capabilities without specialized biological models.</span></li><li><span class="l-es">iFood implementa agentes de codificación a escala en 15.000 repositorios, señalando la automatización del trabajo cognitivo.</span><span class="l-en" lang="en">iFood deploys coding agents at scale across 15,000 repositories, indicating automation of cognitive work.</span></li>
+        <li><div><span class="l-es">Nvidia suspende envíos de chips a Sudeste Asiático por presión de EE. UU. para aislar a China.</span><span class="l-en" lang="en">Nvidia halts chip shipments to Southeast Asia due to US pressure to isolate China.</span>
+          <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la clave</span><span class="l-en" lang="en">Sources for this point</span> (1)</summary>
+    <blockquote>Nvidia has told manufacturing partners to pause server shipments to Malaysia, Singapore, Thailand and Indonesia as the U.S. tightens its push to keep AI chips out of China.</blockquote>
+    <a href="https://techcrunch.com/2026/11/26/nvidia-hits-pause-on-chip-shipments-to-southeast-asia/" target="_blank" rel="noopener noreferrer">TechCrunch AI ↗</a>
+  </details></div></li><li><div><span class="l-es">OpenAI valida en laboratorio la capacidad de GPT-6 para diseñar proteínas sin modelos biológicos especializados.</span><span class="l-en" lang="en">OpenAI wet lab validates GPT-6&#39;s intrinsic protein design capabilities without specialized biological models.</span>
+          <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la clave</span><span class="l-en" lang="en">Sources for this point</span> (1)</summary>
+    <blockquote>wet lab validation of intrinsic protein design capabilities of the GPT-6 family of models. Our models can design new protein shapes and sequences using reasoning and code</blockquote>
+    <a href="https://x.com/OpenAI/status/2125334383490105601" target="_blank" rel="noopener noreferrer">X @OpenAI ↗</a>
+  </details></div></li><li><div><span class="l-es">iFood implementa agentes de codificación a escala en 15.000 repositorios, señalando la automatización del trabajo cognitivo.</span><span class="l-en" lang="en">iFood deploys coding agents at scale across 15,000 repositories, indicating automation of cognitive work.</span>
+          <details class="thesis-sources">
+    <summary><span class="l-es">Fuentes de la clave</span><span class="l-en" lang="en">Sources for this point</span> (1)</summary>
+    <blockquote>iFood scales coding agents across 15,000 repositories</blockquote>
+    <a href="https://openai.com/business/customer-stories/ifood" target="_blank" rel="noopener noreferrer">OpenAI ↗</a>
+  </details></div></li>
       </ol>
       
       <div class="rail-foot">
@@ -671,7 +697,7 @@
         <div class="lead-foot">
           <div class="lead-foot-l">
             <span class="src"><img src="https://www.google.com/s2/favicons?domain=bloomberg.com&amp;sz=64" alt="" loading="lazy"/>Bloomberg Tech</span>
-            <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+            <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
             
             <div class="ents"><span class="ent">NVIDIA</span><span class="ent">Alice Huang</span><span class="ent">Bloomberg</span><span class="ent">China</span></div>
             
@@ -708,18 +734,6 @@
               <div class="cx-meta">
                 <span class="src"><img src="https://www.google.com/s2/favicons?domain=latent.space&amp;sz=64" alt="" loading="lazy"/>Latent Space</span>
                 <span class="ev-pill ev-speculation" title="Hipótesis, rumor o anuncio en curso"><span class="l-es">Hipótesis</span><span class="l-en" lang="en">Hypothesis</span></span>
-              </div>
-              
-            </div>
-          </article>
-          
-          <article class="cx" data-topic="geopolitics_power" data-new="1">
-            <div class="cx-body">
-              <span class="cx-theme"><span class="l-es">Geopolítica</span><span class="l-en" lang="en">Geopolitics</span></span>
-              <h3 class="cx-t"><a href="https://stratechery.com/2026/the-individual-exception/" target="_blank" rel="noopener noreferrer"><span class="l-es">Stratechery analiza la &#39;excepción individual&#39; de Jensen Huang en la gestión de Nvidia</span><span class="l-en" lang="en">Stratechery analyzes Jensen Huang&#39;s &#39;individual exception&#39; in Nvidia&#39;s management</span></a></h3>
-              <div class="cx-meta">
-                <span class="src"><img src="https://www.google.com/s2/favicons?domain=stratechery.com&amp;sz=64" alt="" loading="lazy"/>Stratechery</span>
-                <span class="ev-pill ev-inference" title="Lectura editorial basada en la fuente"><span class="l-es">Inferencia</span><span class="l-en" lang="en">Inference</span></span>
               </div>
               
             </div>
@@ -791,9 +805,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=bloomberg.com&amp;sz=64" alt="" loading="lazy"/>Bloomberg Tech</span>
               <span class="multi">+1</span>
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-95">100/100</span>
             </div>
             <h3 class="card-title">
@@ -825,9 +840,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=techcrunch.com&amp;sz=64" alt="" loading="lazy"/>TechCrunch AI</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-95">100/100</span>
             </div>
             <h3 class="card-title">
@@ -855,6 +871,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=x.com&amp;sz=64" alt="" loading="lazy"/>@sama</span>
               
               <span class="ev-pill ev-speculation" title="Hipótesis, rumor o anuncio en curso"><span class="l-es">Hipótesis</span><span class="l-en" lang="en">Hypothesis</span></span>
@@ -884,6 +901,7 @@
           </a>
           <div class="card-body">
             <div class="meta-row">
+              
               
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" loading="lazy"/>@OpenAI</span>
               
@@ -915,9 +933,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=huggingface.co&amp;sz=64" alt="" loading="lazy"/>Hugging Face Blog</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-88">88/100</span>
             </div>
             <h3 class="card-title">
@@ -945,6 +964,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=together.ai&amp;sz=64" alt="" loading="lazy"/>Together AI</span>
               
               <span class="ev-pill ev-confirmed" title="Confirmado por fuente primaria"><span class="l-es">Confirmado</span><span class="l-en" lang="en">Confirmed</span></span>
@@ -976,9 +996,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=reuters.com&amp;sz=64" alt="" loading="lazy"/>Reuters AI</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-80">83/100</span>
             </div>
             <h3 class="card-title">
@@ -1007,9 +1028,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=finance.yahoo.com&amp;sz=64" alt="" loading="lazy"/>Yahoo Finance (AI &amp; semis)</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-80">80/100</span>
             </div>
             <h3 class="card-title">
@@ -1037,6 +1059,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="" loading="lazy"/>OpenAI</span>
               
               <span class="ev-pill ev-confirmed" title="Confirmado por fuente primaria"><span class="l-es">Confirmado</span><span class="l-en" lang="en">Confirmed</span></span>
@@ -1068,9 +1091,10 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=bloomberg.com&amp;sz=64" alt="" loading="lazy"/>Bloomberg Tech</span>
               
-              <span class="ev-pill ev-reported" title="Reportado por medio externo"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
+              <span class="ev-pill ev-reported" title="Atribuido a la fuente citada"><span class="l-es">Según la fuente</span><span class="l-en" lang="en">Reported</span></span>
               <span class="score s-70">76/100</span>
             </div>
             <h3 class="card-title">
@@ -1098,6 +1122,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=artificialanalysis.ai&amp;sz=64" alt="" loading="lazy"/>Artificial Analysis</span>
               
               <span class="ev-pill ev-speculation" title="Hipótesis, rumor o anuncio en curso"><span class="l-es">Hipótesis</span><span class="l-en" lang="en">Hypothesis</span></span>
@@ -1129,6 +1154,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=finance.yahoo.com&amp;sz=64" alt="" loading="lazy"/>Yahoo Finance (AI &amp; semis)</span>
               
               <span class="ev-pill ev-unverified" title="Sin evidencia verificable en la fuente"><span class="l-es">Sin verificar</span><span class="l-en" lang="en">Unverified</span></span>
@@ -1139,6 +1165,37 @@
             </h3>
             <div class="sw"><span class="l-es">La fuente disponible no permite verificar la conclusión.</span><span class="l-en" lang="en">The available source does not verify the conclusion.</span></div>
             
+            
+          </div>
+        </article>
+      
+        <article class="card" data-topic="geopolitics_power" data-new="1">
+          <a href="https://stratechery.com/2026/the-individual-exception/" target="_blank" rel="noopener noreferrer">
+            <img class="card-img" src="https://i0.wp.com/stratechery.com/wp-content/uploads/2026/11/individual-exception-3-1.png?resize=1280%2C446&amp;ssl=1" data-fb="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFOEU3RTEiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0U4RTdFMSIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjQ1OCIgY3k9IjEzOCIgcj0iMTMyIiBmaWxsPSIjRThFN0UxIiBmaWxsLW9wYWNpdHk9Ii4wNyIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjQ1OCIgY3k9IjEzOCIgcng9IjQ0IiByeT0iMTMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxlbGxpcHNlIGN4PSI0NTgiIGN5PSIxMzgiIHJ4PSI4OCIgcnk9IjEzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iNDU4IiB5MT0iNiIgeDI9IjQ1OCIgeTI9IjI3MCIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iMzUxLjUiIHkxPSI2MCIgeDI9IjU2NC41IiB5Mj0iNjAiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjMzMi4yIiB5MT0iOTgiIHgyPSI1ODMuOCIgeTI9Ijk4IiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxsaW5lIHgxPSIzMjYiIHkxPSIxMzgiIHgyPSI1OTAiIHkyPSIxMzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjMzMi4yIiB5MT0iMTc4IiB4Mj0iNTgzLjgiIHkyPSIxNzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM1MS41IiB5MT0iMjE2IiB4Mj0iNTY0LjUiIHkyPSIyMTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGNpcmNsZSBjeD0iMzg2LjciIGN5PSI3OC4zIiByPSI2IiBmaWxsPSIjRThFN0UxIi8+PGNpcmNsZSBjeD0iMzg2LjciIGN5PSI3OC4zIiByPSIxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjUiLz48Y2lyY2xlIGN4PSI1MjMuMSIgY3k9IjEwMC4xIiByPSI2IiBmaWxsPSIjRThFN0UxIi8+PGNpcmNsZSBjeD0iNTIzLjEiIGN5PSIxMDAuMSIgcj0iMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iNDk0LjQiIGN5PSIxMDAiIHI9IjYiIGZpbGw9IiNFOEU3RTEiLz48Y2lyY2xlIGN4PSI0OTQuNCIgY3k9IjEwMCIgcj0iMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iNDIwLjMiIGN5PSIxMDIuNCIgcj0iNiIgZmlsbD0iI0U4RTdFMSIvPjxjaXJjbGUgY3g9IjQyMC4zIiBjeT0iMTAyLjQiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSJ1cmwoI3YpIi8+PHBhdGggZD0iTTE4IDMyVjE4SDMyIE02MDggMThINjIyVjMyIE0xOCAzMjhWMzQySDMyIE02MDggMzQySDYyMlYzMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLW9wYWNpdHk9Ii4yMiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSIxMzUiIGhlaWdodD0iMzAiIGZpbGw9IiMxODE4MTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjMwIiBmaWxsPSIjRThFN0UxIi8+PHRleHQgeD0iNTIiIHk9IjUwIiBmaWxsPSIjRjRGM0VGIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjgiPkdFT1BPTMONVElDQTwvdGV4dD48cmVjdCB4PSI1NDQiIHk9IjI4IiB3aWR0aD0iNjIiIGhlaWdodD0iMzIiIGZpbGw9IiMyNDI0MjEiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz48dGV4dCB4PSI1NzUiIHk9IjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRThFN0UxIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIj40ODwvdGV4dD48cmVjdCB4PSIzNCIgeT0iMjE2IiB3aWR0aD0iNiIgaGVpZ2h0PSI1OCIgZmlsbD0iI0U4RTdFMSIvPjx0ZXh0IHg9IjUyIiB5PSIyNjQiIGZpbGw9IiNGNEYzRUYiIGZvbnQtZmFtaWx5PSInU3BhY2UgR3JvdGVzaycsICdBcmlhbCBOYXJyb3cnLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzNiIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9Ii0xIj5KRU5TRU4gSFVBTkc8L3RleHQ+PHJlY3QgeD0iMzQiIHk9IjI5NCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiBmaWxsPSIjRThFN0UxIi8+PHRleHQgeD0iNTQiIHk9IjMwNCIgZmlsbD0iI0M2QzVCRSIgZm9udC1mYW1pbHk9IidKZXRCcmFpbnMgTW9ubycsIHVpLW1vbm9zcGFjZSwgTWVubG8sIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMy41IiBmb250LXdlaWdodD0iNjAwIiBsZXR0ZXItc3BhY2luZz0iLjYiPlNUUkFURUNIRVJZPC90ZXh0Pjwvc3ZnPg==" data-fb-en="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFOEU3RTEiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0U4RTdFMSIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxjaXJjbGUgY3g9IjQ1OCIgY3k9IjEzOCIgcj0iMTMyIiBmaWxsPSIjRThFN0UxIiBmaWxsLW9wYWNpdHk9Ii4wNyIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjQ1OCIgY3k9IjEzOCIgcng9IjQ0IiByeT0iMTMyIiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxlbGxpcHNlIGN4PSI0NTgiIGN5PSIxMzgiIHJ4PSI4OCIgcnk9IjEzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iNDU4IiB5MT0iNiIgeDI9IjQ1OCIgeTI9IjI3MCIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjQiLz48bGluZSB4MT0iMzUxLjUiIHkxPSI2MCIgeDI9IjU2NC41IiB5Mj0iNjAiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjMzMi4yIiB5MT0iOTgiIHgyPSI1ODMuOCIgeTI9Ijk4IiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNCIvPjxsaW5lIHgxPSIzMjYiIHkxPSIxMzgiIHgyPSI1OTAiIHkyPSIxMzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjMzMi4yIiB5MT0iMTc4IiB4Mj0iNTgzLjgiIHkyPSIxNzgiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGxpbmUgeDE9IjM1MS41IiB5MT0iMjE2IiB4Mj0iNTY0LjUiIHkyPSIyMTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii40Ii8+PGNpcmNsZSBjeD0iMzg2LjciIGN5PSI3OC4zIiByPSI2IiBmaWxsPSIjRThFN0UxIi8+PGNpcmNsZSBjeD0iMzg2LjciIGN5PSI3OC4zIiByPSIxNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuMyIgb3BhY2l0eT0iLjUiLz48Y2lyY2xlIGN4PSI1MjMuMSIgY3k9IjEwMC4xIiByPSI2IiBmaWxsPSIjRThFN0UxIi8+PGNpcmNsZSBjeD0iNTIzLjEiIGN5PSIxMDAuMSIgcj0iMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iNDk0LjQiIGN5PSIxMDAiIHI9IjYiIGZpbGw9IiNFOEU3RTEiLz48Y2lyY2xlIGN4PSI0OTQuNCIgY3k9IjEwMCIgcj0iMTQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjMiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iNDIwLjMiIGN5PSIxMDIuNCIgcj0iNiIgZmlsbD0iI0U4RTdFMSIvPjxjaXJjbGUgY3g9IjQyMC4zIiBjeT0iMTAyLjQiIHI9IjE0IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS13aWR0aD0iMS4zIiBvcGFjaXR5PSIuNSIvPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSJ1cmwoI3YpIi8+PHBhdGggZD0iTTE4IDMyVjE4SDMyIE02MDggMThINjIyVjMyIE0xOCAzMjhWMzQySDMyIE02MDggMzQySDYyMlYzMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLW9wYWNpdHk9Ii4yMiIgc3Ryb2tlLXdpZHRoPSIxLjQiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSIxMzUiIGhlaWdodD0iMzAiIGZpbGw9IiMxODE4MTYiIHN0cm9rZT0iI0U4RTdFMSIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cmVjdCB4PSIzNCIgeT0iMzAiIHdpZHRoPSI4IiBoZWlnaHQ9IjMwIiBmaWxsPSIjRThFN0UxIi8+PHRleHQgeD0iNTIiIHk9IjUwIiBmaWxsPSIjRjRGM0VGIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLjgiPkdFT1BPTElUSUNTPC90ZXh0PjxyZWN0IHg9IjU0NCIgeT0iMjgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMiIgZmlsbD0iIzI0MjQyMSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuNiIvPjx0ZXh0IHg9IjU3NSIgeT0iNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNFOEU3RTEiIGZvbnQtZmFtaWx5PSInSmV0QnJhaW5zIE1vbm8nLCB1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiPjQ4PC90ZXh0PjxyZWN0IHg9IjM0IiB5PSIyMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjU4IiBmaWxsPSIjRThFN0UxIi8+PHRleHQgeD0iNTIiIHk9IjI2NCIgZmlsbD0iI0Y0RjNFRiIgZm9udC1mYW1pbHk9IidTcGFjZSBHcm90ZXNrJywgJ0FyaWFsIE5hcnJvdycsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM2IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLTEiPkpFTlNFTiBIVUFORzwvdGV4dD48cmVjdCB4PSIzNCIgeT0iMjk0IiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIGZpbGw9IiNFOEU3RTEiLz48dGV4dCB4PSI1NCIgeT0iMzA0IiBmaWxsPSIjQzZDNUJFIiBmb250LWZhbWlseT0iJ0pldEJyYWlucyBNb25vJywgdWktbW9ub3NwYWNlLCBNZW5sbywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSIuNiI+U1RSQVRFQ0hFUlk8L3RleHQ+PC9zdmc+" alt="" loading="lazy" referrerpolicy="no-referrer"/>
+          </a>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              <span class="tag"><span class="l-es">Contexto</span><span class="l-en" lang="en">Context</span></span>
+              <span class="src"><img src="https://www.google.com/s2/favicons?domain=stratechery.com&amp;sz=64" alt="" loading="lazy"/>Stratechery</span>
+              
+              <span class="ev-pill ev-inference" title="Lectura editorial basada en la fuente"><span class="l-es">Inferencia</span><span class="l-en" lang="en">Inference</span></span>
+              <span class="score s-low">48/100</span>
+            </div>
+            <h3 class="card-title">
+              <a href="https://stratechery.com/2026/the-individual-exception/" target="_blank" rel="noopener noreferrer"><span class="l-es">Stratechery analiza la &#39;excepción individual&#39; de Jensen Huang en la gestión de Nvidia</span><span class="l-en" lang="en">Stratechery analyzes Jensen Huang&#39;s &#39;individual exception&#39; in Nvidia&#39;s management</span></a>
+            </h3>
+            
+            
+            
+            <div class="card-foot">
+              
+              <div class="fact pw"><span class="k"><span class="l-es">Impacto</span><span class="l-en" lang="en">Impact</span></span><span class="v"><span class="l-es">El análisis de Stratechery sobre la &#34;excepción individual&#34; de Jensen Huang en Nvidia destaca cómo la gobernanza corporativa se adapta a figuras clave en la era de la IA, lo que podría sentar un precedente para otros líderes tecno…</span><span class="l-en" lang="en">Stratechery&#39;s analysis of Jensen Huang&#39;s &#34;individual exception&#34; at Nvidia highlights how corporate governance adapts to key figures in the AI era, potentially setting a precedent for other tech leaders.</span></span></div>
+              
+              
+              <div class="fact wn"><span class="k"><span class="l-es">Vigilar</span><span class="l-en" lang="en">Watch</span></span><span class="v"><span class="l-es">Ejemplos de otras empresas replicando modelos de gobernanza centrados en un solo fundador.</span><span class="l-en" lang="en">Examples of other companies replicating governance models centered on a single founder.</span></span></div>
+              
+            </div>
             
           </div>
         </article>

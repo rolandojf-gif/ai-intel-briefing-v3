@@ -259,6 +259,9 @@
   .watch-rail .rail-h>span:first-child::before{background:var(--lime)}
   .rail-h .lbl{font:400 10.5px var(--f-mono);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   .rail-title{font:700 23px/1.1 var(--f-head);text-transform:uppercase;letter-spacing:-.028em;margin:2px 0 10px}
+  .thesis-sources{margin:0 0 16px;font-size:13px;overflow-wrap:anywhere}
+  .thesis-sources summary{cursor:pointer;font-weight:700}
+  .thesis-sources blockquote{margin:12px 0 4px}
   .rail-thesis{font:500 15px/1.52 var(--f-head);margin:0 0 18px}
   .keys{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}
   .keys li{counter-increment:k;display:grid;grid-template-columns:25px 1fr;gap:8px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.48}
@@ -287,7 +290,6 @@
   .side-rail .cx .src img{width:15px;height:15px}
   .side-rail .metric-context{margin:.45rem 0 0;font-size:.84rem}
   .side-rail .metric-context summary{padding:.2rem .65rem;font-size:.8rem}
-  .watch-rail{margin-top:auto}
   .side-rail .watch-agenda{border-top:0;background:transparent}
   .side-rail .watch-row{display:flex;flex-direction:column;gap:5px;padding:10px 0 10px 12px;border-bottom:1px dashed var(--line);border-left:3px solid var(--lime)}
   .side-rail .watch-row:first-child{padding-top:3px}
@@ -379,7 +381,9 @@
 
   .below{margin-top:30px;padding-top:24px;border-top:3px solid var(--ink)}
   .below .section-h{margin:0 0 16px}
-  .below .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .below .grid{display:flex;flex-wrap:wrap;--card-width:calc((100% - 44px)/3)}
+  .below .card{flex:1 1 var(--card-width);min-width:0}
+  .deck.filtered .from-archive{display:none}
   .deck:not(.filtered) .dup,.deck:not(.filtered) .h-filtered,.deck.filtered .h-all{display:none}
   .deck:not(.filtered) .below.no-rest{display:none}
   .deck.filtered .below{order:1;margin-top:0;padding-top:0;border-top:0}
@@ -530,14 +534,15 @@
     .opening .lead{grid-column:1/-1;order:-1}
     .opening[data-cols="2"]{grid-template-columns:300px minmax(0,1fr)}
     .opening[data-cols="2"] .lead{grid-column:auto;order:0}
-    .below .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .below .grid{--card-width:calc((100% - 22px)/2)}
   }
   @media(max-width:860px){
     .opening,.opening[data-cols="2"]{grid-template-columns:1fr}
     .opening .lead,.opening[data-cols="2"] .lead{grid-column:auto;order:-1}
   }
   @media(max-width:720px){
-    .grid,.below .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
+    .below .grid{--card-width:100%}
+    .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
     .vc-arrow{display:none}
     .tq{flex:0 0 170px}
     .pulse{grid-template-columns:1fr}
@@ -619,11 +624,16 @@
     <aside class="rail">
       <div class="rail-h"><span><span class="l-es">El editorial</span><span class="l-en" lang="en">Editorial</span></span><span class="lbl">01 / <span class="l-es">Análisis</span><span class="l-en" lang="en">Analysis</span></span></div>
       <h1 class="rail-title"><span class="l-es">La tesis del día</span><span class="l-en" lang="en">Thesis of the day</span></h1>
+      
       <p class="rail-thesis">La eficiencia de costes de los modelos frontera avanza, consolidando la economía de la IA, pero los incidentes de seguridad con agentes autónomos resaltan los crecientes riesgos de control.</p>
+      
       
       <div class="rail-h"><span><span class="l-es">Claves del día</span><span class="l-en" lang="en">Key points</span></span><span class="lbl"><span class="l-es">Selección</span><span class="l-en" lang="en">Selection</span></span></div>
       <ol class="keys">
-        <li>Anthropic reduce 40% el coste de Claude Opus 5.5 para codificación y lanza plugins para su ecosistema de agentes.</li><li>OpenAI lanza GPT-6 Sol y Luna, que marcan un nuevo hito en eficiencia de costes.</li><li>xAI lanza Grok 4.7, y DeepSeek-V3 presenta su versión 1.0.0, avanzando la capacidad de modelos frontera.</li>
+        <li><div>Anthropic reduce 40% el coste de Claude Opus 5.5 para codificación y lanza plugins para su ecosistema de agentes.
+          </div></li><li><div>OpenAI lanza GPT-6 Sol y Luna, que marcan un nuevo hito en eficiencia de costes.
+          </div></li><li><div>xAI lanza Grok 4.7, y DeepSeek-V3 presenta su versión 1.0.0, avanzando la capacidad de modelos frontera.
+          </div></li>
       </ol>
       
       <div class="rail-foot">
@@ -707,18 +717,6 @@
             </div>
           </article>
           
-          <article class="cx" data-topic="compute_chips_dc" data-new="1">
-            <div class="cx-body">
-              <span class="cx-theme">Compute &amp; chips</span>
-              <h3 class="cx-t"><a href="https://deepmind.google/blog/advancing-private-ai-compute-with-secure-server-side-memory/" target="_blank" rel="noopener noreferrer"><span class="l-es">Google DeepMind mejora el compute privado de IA con memoria segura en servidor.</span><span class="l-en" lang="en">Advancing Private AI Compute with secure, server-side memory</span></a></h3>
-              <div class="cx-meta">
-                <span class="src"><img src="https://www.google.com/s2/favicons?domain=deepmind.google&amp;sz=64" alt="" loading="lazy"/>DeepMind Blog</span>
-                
-              </div>
-              
-            </div>
-          </article>
-          
         </div>
       </section>
       
@@ -771,6 +769,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=bloomberg.com&amp;sz=64" alt="" loading="lazy"/>Bloomberg Tech</span>
               
               
@@ -801,6 +800,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=latent.space&amp;sz=64" alt="" loading="lazy"/>Latent Space</span>
               
               
@@ -832,6 +832,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=reuters.com&amp;sz=64" alt="" loading="lazy"/>Reuters AI</span>
               
               
@@ -861,6 +862,7 @@
           </a>
           <div class="card-body">
             <div class="meta-row">
+              
               
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=artificialanalysis.ai&amp;sz=64" alt="" loading="lazy"/>Artificial Analysis</span>
               
@@ -892,6 +894,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=anthropic.com&amp;sz=64" alt="" loading="lazy"/>Anthropic</span>
               
               
@@ -922,6 +925,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=anthropic.com&amp;sz=64" alt="" loading="lazy"/>Anthropic</span>
               
               
@@ -952,6 +956,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=theverge.com&amp;sz=64" alt="" loading="lazy"/>The Verge AI</span>
               
               
@@ -982,6 +987,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=deepmind.google&amp;sz=64" alt="" loading="lazy"/>DeepMind Blog</span>
               
               
@@ -1012,6 +1018,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=semiwiki.com&amp;sz=64" alt="" loading="lazy"/>SemiWiki</span>
               
               
@@ -1042,6 +1049,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=deepseek.com&amp;sz=64" alt="" loading="lazy"/>DeepSeek Releases</span>
               
               
@@ -1072,6 +1080,7 @@
           <div class="card-body">
             <div class="meta-row">
               <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=anthropic.com&amp;sz=64" alt="" loading="lazy"/>Anthropic</span>
               
               
@@ -1102,6 +1111,7 @@
           <div class="card-body">
             <div class="meta-row">
               
+              
               <span class="src"><img src="https://www.google.com/s2/favicons?domain=x.ai&amp;sz=64" alt="" loading="lazy"/>xAI</span>
               
               
@@ -1119,6 +1129,37 @@
               
               
               <div class="fact wn"><span class="k"><span class="l-es">Vigilar</span><span class="l-en" lang="en">Watch</span></span><span class="v">Comparativas de rendimiento y capacidades de Grok 4.7 frente a modelos líderes de OpenAI, Anthropic o Google.</span></div>
+              
+            </div>
+            
+          </div>
+        </article>
+      
+        <article class="card" data-topic="compute_chips_dc" data-new="1">
+          <a href="https://deepmind.google/blog/advancing-private-ai-compute-with-secure-server-side-memory/" target="_blank" rel="noopener noreferrer">
+            <img class="card-img" src="https://lh3.googleusercontent.com/CsJavGl89SJwjdXVDdaKtAEpLbqHa_nzOW89VTThwA8rgYr9Gf3CSiUWk18i5thA57k8zhwdwmvf3F2yagtJ-P1ag-9ppxsPXcUe99DRY9asIRP2yA=w528-h297-n-nu-rw-lo" data-fb="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNDQ0ZGMDAiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0NDRkYwMCIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxkZWZzPjxyZWN0IGlkPSJkIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PC9kZWZzPjxnIGZpbGw9IiNDQ0ZGMDAiPjx1c2UgaHJlZj0iI2QiIHg9IjI4NCIgeT0iMjYiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjI4NCIgeT0iNjQiIG9wYWNpdHk9IjAiLz48dXNlIGhyZWY9IiNkIiB4PSIyODQiIHk9IjEwMiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iMjg0IiB5PSIxNDAiIG9wYWNpdHk9IjAiLz48dXNlIGhyZWY9IiNkIiB4PSIyODQiIHk9IjE3OCIgb3BhY2l0eT0iMCIvPjx1c2UgaHJlZj0iI2QiIHg9IjI4NCIgeT0iMjE2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSIzMjIiIHk9IjI2IiBvcGFjaXR5PSIwIi8+PHVzZSBocmVmPSIjZCIgeD0iMzIyIiB5PSI2NCIgb3BhY2l0eT0iMCIvPjx1c2UgaHJlZj0iI2QiIHg9IjMyMiIgeT0iMTAyIiBvcGFjaXR5PSIwIi8+PHVzZSBocmVmPSIjZCIgeD0iMzIyIiB5PSIxNDAiIG9wYWNpdHk9IjAiLz48dXNlIGhyZWY9IiNkIiB4PSIzMjIiIHk9IjE3OCIgb3BhY2l0eT0iMCIvPjx1c2UgaHJlZj0iI2QiIHg9IjMyMiIgeT0iMjE2IiBvcGFjaXR5PSIwIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSIyNiIgb3BhY2l0eT0iMC4yIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSI2NCIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSIxMDIiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjM2MCIgeT0iMTQwIiBvcGFjaXR5PSIwLjIiLz48dXNlIGhyZWY9IiNkIiB4PSIzNjAiIHk9IjE3OCIgb3BhY2l0eT0iMC4yIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSIyMTYiIG9wYWNpdHk9IjAuMiIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iMjYiIG9wYWNpdHk9IjAuMiIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iNjQiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iMTAyIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSIzOTgiIHk9IjE0MCIgb3BhY2l0eT0iMC4yIi8+PHVzZSBocmVmPSIjZCIgeD0iMzk4IiB5PSIxNzgiIG9wYWNpdHk9IjAuMiIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iMjE2IiBvcGFjaXR5PSIwLjUiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjI2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjY0IiBvcGFjaXR5PSIwLjYiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjEwMiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNDM2IiB5PSIxNDAiIG9wYWNpdHk9IjAuMyIvPjx1c2UgaHJlZj0iI2QiIHg9IjQzNiIgeT0iMTc4IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjIxNiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSIyNiIgb3BhY2l0eT0iMC43Ii8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSI2NCIgb3BhY2l0eT0iMC4zIi8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSIxMDIiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjQ3NCIgeT0iMTQwIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI0NzQiIHk9IjE3OCIgb3BhY2l0eT0iMC43Ii8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSIyMTYiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iMjYiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iNjQiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iMTAyIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1MTIiIHk9IjE0MCIgb3BhY2l0eT0iMC40Ii8+PHVzZSBocmVmPSIjZCIgeD0iNTEyIiB5PSIxNzgiIG9wYWNpdHk9IjAuNCIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iMjE2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjI2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjY0IiBvcGFjaXR5PSIwLjQiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjEwMiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNTUwIiB5PSIxNDAiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjU1MCIgeT0iMTc4IiBvcGFjaXR5PSIwLjkiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjIxNiIgb3BhY2l0eT0iMC40Ii8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSIyNiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSI2NCIgb3BhY2l0eT0iMC40Ii8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSIxMDIiIG9wYWNpdHk9IjAuNCIvPjx1c2UgaHJlZj0iI2QiIHg9IjU4OCIgeT0iMTQwIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1ODgiIHk9IjE3OCIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSIyMTYiIG9wYWNpdHk9IjAuNCIvPjwvZz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCN2KSIvPjxwYXRoIGQ9Ik0xOCAzMlYxOEgzMiBNNjA4IDE4SDYyMlYzMiBNMTggMzI4VjM0MkgzMiBNNjA4IDM0Mkg2MjJWMzI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHJlY3QgeD0iMzQiIHk9IjMwIiB3aWR0aD0iMjE0IiBoZWlnaHQ9IjMwIiBmaWxsPSIjMTgxODE2IiBzdHJva2U9IiNDQ0ZGMDAiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHJlY3QgeD0iMzQiIHk9IjMwIiB3aWR0aD0iOCIgaGVpZ2h0PSIzMCIgZmlsbD0iI0NDRkYwMCIvPjx0ZXh0IHg9IjUyIiB5PSI1MCIgZmlsbD0iI0Y0RjNFRiIgZm9udC1mYW1pbHk9IidKZXRCcmFpbnMgTW9ubycsIHVpLW1vbm9zcGFjZSwgTWVubG8sIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9Ii44Ij5DT01QVVRFICZhbXA7IENISVBTPC90ZXh0PjxyZWN0IHg9IjU0NCIgeT0iMjgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMiIgZmlsbD0iIzI0MjQyMSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuNiIvPjx0ZXh0IHg9IjU3NSIgeT0iNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNFOEU3RTEiIGZvbnQtZmFtaWx5PSInSmV0QnJhaW5zIE1vbm8nLCB1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiPjU3PC90ZXh0PjxyZWN0IHg9IjM0IiB5PSIyMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjU4IiBmaWxsPSIjQ0NGRjAwIi8+PHRleHQgeD0iNTIiIHk9IjI2NCIgZmlsbD0iI0Y0RjNFRiIgZm9udC1mYW1pbHk9IidTcGFjZSBHcm90ZXNrJywgJ0FyaWFsIE5hcnJvdycsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ0IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLTEiPkRFRVBNSU5EPC90ZXh0PjxyZWN0IHg9IjM0IiB5PSIyOTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI0NDRkYwMCIvPjx0ZXh0IHg9IjU0IiB5PSIzMDQiIGZpbGw9IiNDNkM1QkUiIGZvbnQtZmFtaWx5PSInSmV0QnJhaW5zIE1vbm8nLCB1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMuNSIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9Ii42Ij5ERUVQTUlORCBCTE9HPC90ZXh0Pjwvc3ZnPg==" data-fb-en="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzYwIj48ZGVmcz48cGF0dGVybiBpZD0icCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNMjggMEgwVjI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMDU1Ii8+PC9wYXR0ZXJuPjxyYWRpYWxHcmFkaWVudCBpZD0iZyIgY3g9Ii43NiIgY3k9Ii4zNCIgcj0iLjYyIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNDQ0ZGMDAiIHN0b3Atb3BhY2l0eT0iLjI0Ii8+PHN0b3Agb2Zmc2V0PSIuNiIgc3RvcC1jb2xvcj0iI0NDRkYwMCIgc3RvcC1vcGFjaXR5PSIuMDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ2IiB4MT0iMCIgeTE9IjEiIHgyPSIuNzIiIHkyPSIuMTUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuOTciLz48c3RvcCBvZmZzZXQ9Ii41MiIgc3RvcC1jb2xvcj0iIzBFMEUwRCIgc3RvcC1vcGFjaXR5PSIuNDgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwRTBFMEQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiBmaWxsPSIjMEUwRTBEIi8+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9InVybCgjcCkiLz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCNnKSIvPjxkZWZzPjxyZWN0IGlkPSJkIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI1Ii8+PC9kZWZzPjxnIGZpbGw9IiNDQ0ZGMDAiPjx1c2UgaHJlZj0iI2QiIHg9IjI4NCIgeT0iMjYiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjI4NCIgeT0iNjQiIG9wYWNpdHk9IjAiLz48dXNlIGhyZWY9IiNkIiB4PSIyODQiIHk9IjEwMiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iMjg0IiB5PSIxNDAiIG9wYWNpdHk9IjAiLz48dXNlIGhyZWY9IiNkIiB4PSIyODQiIHk9IjE3OCIgb3BhY2l0eT0iMCIvPjx1c2UgaHJlZj0iI2QiIHg9IjI4NCIgeT0iMjE2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSIzMjIiIHk9IjI2IiBvcGFjaXR5PSIwIi8+PHVzZSBocmVmPSIjZCIgeD0iMzIyIiB5PSI2NCIgb3BhY2l0eT0iMCIvPjx1c2UgaHJlZj0iI2QiIHg9IjMyMiIgeT0iMTAyIiBvcGFjaXR5PSIwIi8+PHVzZSBocmVmPSIjZCIgeD0iMzIyIiB5PSIxNDAiIG9wYWNpdHk9IjAiLz48dXNlIGhyZWY9IiNkIiB4PSIzMjIiIHk9IjE3OCIgb3BhY2l0eT0iMCIvPjx1c2UgaHJlZj0iI2QiIHg9IjMyMiIgeT0iMjE2IiBvcGFjaXR5PSIwIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSIyNiIgb3BhY2l0eT0iMC4yIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSI2NCIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSIxMDIiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjM2MCIgeT0iMTQwIiBvcGFjaXR5PSIwLjIiLz48dXNlIGhyZWY9IiNkIiB4PSIzNjAiIHk9IjE3OCIgb3BhY2l0eT0iMC4yIi8+PHVzZSBocmVmPSIjZCIgeD0iMzYwIiB5PSIyMTYiIG9wYWNpdHk9IjAuMiIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iMjYiIG9wYWNpdHk9IjAuMiIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iNjQiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iMTAyIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSIzOTgiIHk9IjE0MCIgb3BhY2l0eT0iMC4yIi8+PHVzZSBocmVmPSIjZCIgeD0iMzk4IiB5PSIxNzgiIG9wYWNpdHk9IjAuMiIvPjx1c2UgaHJlZj0iI2QiIHg9IjM5OCIgeT0iMjE2IiBvcGFjaXR5PSIwLjUiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjI2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjY0IiBvcGFjaXR5PSIwLjYiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjEwMiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNDM2IiB5PSIxNDAiIG9wYWNpdHk9IjAuMyIvPjx1c2UgaHJlZj0iI2QiIHg9IjQzNiIgeT0iMTc4IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI0MzYiIHk9IjIxNiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSIyNiIgb3BhY2l0eT0iMC43Ii8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSI2NCIgb3BhY2l0eT0iMC4zIi8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSIxMDIiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjQ3NCIgeT0iMTQwIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI0NzQiIHk9IjE3OCIgb3BhY2l0eT0iMC43Ii8+PHVzZSBocmVmPSIjZCIgeD0iNDc0IiB5PSIyMTYiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iMjYiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iNjQiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iMTAyIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1MTIiIHk9IjE0MCIgb3BhY2l0eT0iMC40Ii8+PHVzZSBocmVmPSIjZCIgeD0iNTEyIiB5PSIxNzgiIG9wYWNpdHk9IjAuNCIvPjx1c2UgaHJlZj0iI2QiIHg9IjUxMiIgeT0iMjE2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjI2IiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjY0IiBvcGFjaXR5PSIwLjQiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjEwMiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNTUwIiB5PSIxNDAiIG9wYWNpdHk9IjAuMSIvPjx1c2UgaHJlZj0iI2QiIHg9IjU1MCIgeT0iMTc4IiBvcGFjaXR5PSIwLjkiLz48dXNlIGhyZWY9IiNkIiB4PSI1NTAiIHk9IjIxNiIgb3BhY2l0eT0iMC40Ii8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSIyNiIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSI2NCIgb3BhY2l0eT0iMC40Ii8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSIxMDIiIG9wYWNpdHk9IjAuNCIvPjx1c2UgaHJlZj0iI2QiIHg9IjU4OCIgeT0iMTQwIiBvcGFjaXR5PSIwLjEiLz48dXNlIGhyZWY9IiNkIiB4PSI1ODgiIHk9IjE3OCIgb3BhY2l0eT0iMC4xIi8+PHVzZSBocmVmPSIjZCIgeD0iNTg4IiB5PSIyMTYiIG9wYWNpdHk9IjAuNCIvPjwvZz48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjM2MCIgZmlsbD0idXJsKCN2KSIvPjxwYXRoIGQ9Ik0xOCAzMlYxOEgzMiBNNjA4IDE4SDYyMlYzMiBNMTggMzI4VjM0MkgzMiBNNjA4IDM0Mkg2MjJWMzI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNFOEU3RTEiIHN0cm9rZS1vcGFjaXR5PSIuMjIiIHN0cm9rZS13aWR0aD0iMS40Ii8+PHJlY3QgeD0iMzQiIHk9IjMwIiB3aWR0aD0iMjE0IiBoZWlnaHQ9IjMwIiBmaWxsPSIjMTgxODE2IiBzdHJva2U9IiNDQ0ZGMDAiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHJlY3QgeD0iMzQiIHk9IjMwIiB3aWR0aD0iOCIgaGVpZ2h0PSIzMCIgZmlsbD0iI0NDRkYwMCIvPjx0ZXh0IHg9IjUyIiB5PSI1MCIgZmlsbD0iI0Y0RjNFRiIgZm9udC1mYW1pbHk9IidKZXRCcmFpbnMgTW9ubycsIHVpLW1vbm9zcGFjZSwgTWVubG8sIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgbGV0dGVyLXNwYWNpbmc9Ii44Ij5DT01QVVRFICZhbXA7IENISVBTPC90ZXh0PjxyZWN0IHg9IjU0NCIgeT0iMjgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzMiIgZmlsbD0iIzI0MjQyMSIgc3Ryb2tlPSIjRThFN0UxIiBzdHJva2Utd2lkdGg9IjEuNiIvPjx0ZXh0IHg9IjU3NSIgeT0iNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNFOEU3RTEiIGZvbnQtZmFtaWx5PSInSmV0QnJhaW5zIE1vbm8nLCB1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiPjU3PC90ZXh0PjxyZWN0IHg9IjM0IiB5PSIyMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjU4IiBmaWxsPSIjQ0NGRjAwIi8+PHRleHQgeD0iNTIiIHk9IjI2NCIgZmlsbD0iI0Y0RjNFRiIgZm9udC1mYW1pbHk9IidTcGFjZSBHcm90ZXNrJywgJ0FyaWFsIE5hcnJvdycsIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjQ0IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iLTEiPkRFRVBNSU5EPC90ZXh0PjxyZWN0IHg9IjM0IiB5PSIyOTQiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgZmlsbD0iI0NDRkYwMCIvPjx0ZXh0IHg9IjU0IiB5PSIzMDQiIGZpbGw9IiNDNkM1QkUiIGZvbnQtZmFtaWx5PSInSmV0QnJhaW5zIE1vbm8nLCB1aS1tb25vc3BhY2UsIE1lbmxvLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTMuNSIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9Ii42Ij5ERUVQTUlORCBCTE9HPC90ZXh0Pjwvc3ZnPg==" alt="" loading="lazy" referrerpolicy="no-referrer"/>
+          </a>
+          <div class="card-body">
+            <div class="meta-row">
+              <span class="badge-new"><span class="l-es">Nuevo</span><span class="l-en" lang="en">New</span></span>
+              <span class="tag"><span class="l-es">Contexto</span><span class="l-en" lang="en">Context</span></span>
+              <span class="src"><img src="https://www.google.com/s2/favicons?domain=deepmind.google&amp;sz=64" alt="" loading="lazy"/>DeepMind Blog</span>
+              
+              
+              <span class="score s-low">57/100</span>
+            </div>
+            <h3 class="card-title">
+              <a href="https://deepmind.google/blog/advancing-private-ai-compute-with-secure-server-side-memory/" target="_blank" rel="noopener noreferrer"><span class="l-es">Google DeepMind mejora el compute privado de IA con memoria segura en servidor.</span><span class="l-en" lang="en">Advancing Private AI Compute with secure, server-side memory</span></a>
+            </h3>
+            <div class="sw">La mejora en la seguridad de la computación privada de IA por Google DeepMind reduce los riesgos asociados al procesamiento de datos sensibles, habilitando un uso más amplio de la IA en sectores regulados.</div>
+            
+            
+            <div class="card-foot">
+              
+              <div class="fact pw"><span class="k"><span class="l-es">Impacto</span><span class="l-en" lang="en">Impact</span></span><span class="v">Google DeepMind refuerza su oferta de infraestructura de IA segura.</span></div>
+              
+              
+              <div class="fact wn"><span class="k"><span class="l-es">Vigilar</span><span class="l-en" lang="en">Watch</span></span><span class="v">Ver cómo esta tecnología se integra en productos de Google Cloud y qué certificaciones de seguridad obtiene.</span></div>
               
             </div>
             
