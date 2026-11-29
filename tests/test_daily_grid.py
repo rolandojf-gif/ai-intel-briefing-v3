@@ -71,3 +71,22 @@ class DailyGridTests(unittest.TestCase):
             self.assertNotIn('class="badge-new"', card)
             self.assertNotIn('data-topic=', card)
         self.assertIn('class="fig-count">3</strong>', html)
+
+    def test_opening_columns_keep_editorial_compact_and_context_substantive(self):
+        day = json.loads(Path("docs/data/2026-11-29.json").read_text())
+        html = render_index(day["items"], briefing=day["briefing"], snapshot=day, market={})
+        rail = html.split('<aside class="rail">', 1)[1].split("</aside>", 1)[0]
+        # Only one collapsible thesis-sources block; key points cite sources inline.
+        self.assertEqual(rail.count('<details class="thesis-sources">'), 1)
+        self.assertEqual(rail.count('class="key-refs"'), 3)
+        # Expanding thesis-sources must not stretch sibling columns.
+        self.assertIn(".opening:has(.thesis-sources[open]){align-items:start}", html)
+        # Right rail context cards show concise summaries.
+        side = html.split('<aside class="side-rail">', 1)[1].split("</aside>", 1)[0]
+        self.assertEqual(side.count('class="cx-sw"'), 2)
+
+    def test_sparse_watch_agenda_reserves_three_context_reads_for_right_rail(self):
+        items = [story(i) for i in range(10)] + [story(10 + i, "context") for i in range(3)]
+        html = render_index(items, briefing={"watch": ["Solo un hito"]}, market={})
+        side = html.split('<aside class="side-rail">', 1)[1].split("</aside>", 1)[0]
+        self.assertEqual(side.count('class="cx"'), 3)

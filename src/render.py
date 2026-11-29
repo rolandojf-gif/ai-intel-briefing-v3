@@ -308,7 +308,7 @@ ENV.globals["pulse_width"] = PULSE_CHART_WIDTH
 
 TEMPLATE = ENV.from_string("""
 {%- macro watch_text(it) -%}
-  {%- if it.watch_anchor -%}<a class="watch-link" href="#{{ it.watch_anchor }}">{{ bi("Ver hito","View milestone") }}</a>
+  {%- if it.watch_anchor -%}<a class="watch-link" href="#{{ it.watch_anchor }}">{{ bi("En «Qué vigilar» ↑","In «What to watch» ↑") }}</a>
   {%- else -%}{{ bi(it.watch_next, it.watch_next_en) }}{%- endif -%}
 {%- endmacro %}
 {%- macro editorial_sources(refs, label_es, label_en) -%}
@@ -321,6 +321,9 @@ TEMPLATE = ENV.from_string("""
     {%- endfor %}
   </details>
   {%- endif %}
+{%- endmacro %}
+{%- macro key_sources(refs) -%}
+  {%- if refs %} <span class="key-refs">{% for ref in refs %}<a href="{{ ref.url }}" target="_blank" rel="noopener noreferrer" title="{{ ref.quote }}">{{ ref.source or bi("Fuente", "Source") }}&nbsp;↗</a>{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif -%}
 {%- endmacro %}
 {%- macro measurement(it) -%}
   {% if it.measurement -%}
@@ -443,6 +446,10 @@ TEMPLATE = ENV.from_string("""
 
   /* -- Portada a 3 columnas: Editorial (izq) · Hero #01 (centro) · Contexto + Qué vigilar (der) -- */
   .opening{display:grid;grid-template-columns:minmax(295px,330px) minmax(0,1.85fr) minmax(310px,345px);gap:24px;align-items:stretch}
+  .opening:has(.thesis-sources[open]){align-items:start}
+  .opening:has(.thesis-sources[open]) .rail,
+  .opening:has(.thesis-sources[open]) .side-rail,
+  .opening:has(.thesis-sources[open]) .lead{height:auto}
   .opening[data-cols="2"]{grid-template-columns:320px minmax(0,1fr)}
   .deck.filtered{display:flex;flex-direction:column}
   .deck.filtered .opening{order:2;display:block;margin-top:26px}
@@ -458,15 +465,18 @@ TEMPLATE = ENV.from_string("""
   .watch-rail .rail-h>span:first-child::before{background:var(--lime)}
   .rail-h .lbl{font:400 10.5px var(--f-mono);color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   .rail-title{font:700 23px/1.1 var(--f-head);text-transform:uppercase;letter-spacing:-.028em;margin:2px 0 10px}
-  .thesis-sources{margin:0 0 16px;font-size:13px;overflow-wrap:anywhere}
+  .thesis-sources{margin:0 0 14px;font-size:13px;overflow-wrap:anywhere}
   .thesis-sources summary{cursor:pointer;font-weight:700}
   .thesis-sources blockquote{margin:12px 0 4px}
-  .rail-thesis{font:500 15px/1.52 var(--f-head);margin:0 0 18px}
-  .keys{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}
-  .keys li{counter-increment:k;display:grid;grid-template-columns:25px 1fr;gap:8px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--line);font-size:14px;line-height:1.48}
+  .rail-thesis{font:500 14.5px/1.46 var(--f-head);margin:0 0 11px}
+  .keys{margin:0 0 12px;padding:0;list-style:none;counter-reset:k}
+  .keys li{counter-increment:k;display:grid;grid-template-columns:25px 1fr;gap:8px;padding:0 0 8px;margin-bottom:8px;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.44}
   .keys li:last-child{margin-bottom:0;border-bottom:none;padding-bottom:0}
   .keys li::before{content:counter(k,decimal-leading-zero);font:700 11.5px/1.6 var(--f-mono);color:var(--orange-ink)}
-  .rail-foot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+  .key-refs{font:600 11px/1.3 var(--f-mono);color:var(--muted)}
+  .key-refs a{text-decoration:underline;text-underline-offset:2px}
+  .key-refs a:hover{color:var(--orange-ink)}
+  .rail-foot{margin-top:auto;padding-top:12px;display:flex;flex-direction:column;gap:10px}
   .figures{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:8px}
   .fig-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .fig-count{font:700 24px/1 var(--f-head);letter-spacing:-.03em}
@@ -475,31 +485,35 @@ TEMPLATE = ENV.from_string("""
   .figures .ent{font-size:11px;padding:3px 6px}
 
   /* Columna derecha: Contexto (lectura rapida) + Que vigilar (seguimiento) */
-  .side-rail{gap:20px}
+  .side-rail{gap:18px}
   .side-rail .ctx-block{margin:0}
   .side-rail .ctx{border-top:0;background:transparent;counter-reset:cx}
-  .side-rail .cx{counter-increment:cx;display:grid;grid-template-columns:25px minmax(0,1fr);gap:8px;align-items:start;padding:0 0 12px;margin-bottom:12px;border-bottom:1px dashed var(--line)}
+  .side-rail .cx{counter-increment:cx;display:grid;grid-template-columns:25px minmax(0,1fr);gap:8px;align-items:start;padding:0 0 13px;margin-bottom:13px;border-bottom:1px dashed var(--line)}
   .side-rail .cx:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
   .side-rail .cx::before{content:counter(cx,decimal-leading-zero);font:700 11.5px/1.45 var(--f-mono);color:var(--orange-ink)}
   .side-rail .cx-body{display:flex;flex-direction:column;gap:4px;min-width:0}
   .side-rail .cx-theme{font:700 10.5px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--orange-ink)}
   .side-rail .cx-t{margin:0;font:700 15px/1.34 var(--f-head);letter-spacing:-.012em;max-width:none;
                    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+  .side-rail .cx-sw{margin:2px 0 0;font-size:13px;line-height:1.45;color:var(--muted);
+                    display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .side-rail .cx .src{font-size:11px;gap:6px;margin-top:2px}
   .side-rail .cx .src img{width:15px;height:15px}
   .side-rail .metric-context{margin:.45rem 0 0;font-size:.84rem}
   .side-rail .metric-context summary{padding:.2rem .65rem;font-size:.8rem}
   .side-rail .watch-agenda{border-top:0;background:transparent}
-  .side-rail .watch-row{display:flex;flex-direction:column;gap:5px;padding:10px 0 10px 12px;border-bottom:1px dashed var(--line);border-left:3px solid var(--lime)}
+  .side-rail .watch-row{display:flex;flex-direction:column;gap:5px;padding:10px 0 10px 12px;border-bottom:1px dashed var(--line);border-left:3px solid var(--lime);transition:background-color .35s,border-color .35s}
   .side-rail .watch-row:first-child{padding-top:3px}
   .side-rail .watch-row:last-child{border-bottom:none;padding-bottom:0}
   .side-rail .watch-row p{font:500 14px/1.46 var(--f-head);max-width:none;margin:0}
   .side-rail .watch-row .src{font-size:11px;line-height:1.35}
-  .side-rail [id^="watch-point-"]:target{background:rgba(255,87,34,.08);border-left-color:var(--orange);box-shadow:none;padding-right:6px}
+  .side-rail [id^="watch-point-"]:target,
+  .side-rail [id^="watch-point-"].watch-flash{background:rgba(255,87,34,.14);border-left-color:var(--orange);box-shadow:inset 0 0 0 1px rgba(255,87,34,.35);padding-right:8px}
   .deck.filtered .side-rail .ctx{border-top:2px solid var(--ink);background:var(--card)}
   .deck.filtered .side-rail .cx{grid-template-columns:minmax(0,1fr);gap:6px;padding:14px 16px;margin-bottom:0;border-bottom:1px solid var(--line)}
   .deck.filtered .side-rail .cx::before{display:none}
   .deck.filtered .side-rail .cx-t{font:600 16px/1.45 var(--f-head)}
+  .deck.filtered .side-rail .cx-sw{-webkit-line-clamp:3;font-size:14px}
 
   .lead{position:relative;display:flex;flex-direction:column;height:100%;min-width:0;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--lead-accent,var(--orange));
         box-shadow:var(--shadow);overflow:hidden;transition:transform .12s,box-shadow .12s}
@@ -511,7 +525,7 @@ TEMPLATE = ENV.from_string("""
   .lead-media{position:relative;display:block;overflow:hidden;background:var(--asphalt);border-bottom:2px solid var(--ink)}
   .lead-media::after{content:"";position:absolute;inset:0;pointer-events:none;
                      background:linear-gradient(180deg,rgba(15,15,14,.55) 0%,rgba(15,15,14,0) 38%,rgba(15,15,14,.32) 100%)}
-  .lead-media .hero-img{display:block;width:100%;aspect-ratio:16/9;max-height:360px;object-fit:cover;border-bottom:0;transition:transform .35s ease}
+  .lead-media .hero-img{display:block;width:100%;aspect-ratio:16/9;max-height:390px;object-fit:cover;border-bottom:0;transition:transform .35s ease}
   .lead-media:hover .hero-img{transform:scale(1.02)}
   .lead-media-bar{position:absolute;top:14px;left:16px;right:16px;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none}
   .lead-media-bar .tag{background:var(--lead-accent,var(--orange));color:#121211;border:2px solid #121211;box-shadow:2px 2px 0 rgba(18,18,17,.65)}
@@ -523,8 +537,11 @@ TEMPLATE = ENV.from_string("""
   .lead .hero-title{font:700 clamp(26px,2.35vw,38px)/1.08 var(--f-head);letter-spacing:-.032em;margin:0 0 14px;
                     display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
   .lead .sw{font-size:clamp(15.5px,1.15vw,17.5px);line-height:1.55;color:var(--muted);margin:0 0 18px;max-width:66ch}
+  .lead-quote{margin:0 0 16px;padding:11px 15px;border-left:3.5px solid var(--lead-accent,var(--orange));background:var(--card-2);font-size:14.5px;line-height:1.52;color:var(--muted)}
+  .lead-quote p{margin:0}
+  .lead-quote cite{display:block;margin-top:6px;font:600 11px/1.2 var(--f-mono);font-style:normal;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 
-  .lead-intel{display:grid;gap:12px;margin:0 0 16px}
+  .lead-intel{display:grid;gap:12px;margin-top:auto;margin-bottom:0}
   @media(min-width:740px){.lead-intel.two{grid-template-columns:1fr 1fr;gap:14px}}
   .intel-box{padding:12px 15px;background:var(--card-2);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:6px}
   .intel-box.pw{border-left:3.5px solid var(--orange)}
@@ -536,8 +553,11 @@ TEMPLATE = ENV.from_string("""
   .intel-v{font-size:14px;line-height:1.48}
 
   .lead-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:16px;border-top:1px dashed var(--line)}
+  .lead-intel~.lead-foot{margin-top:16px}
   .lead-foot-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
   .lead-foot-l .ents{margin-top:0}
+  .lead-watch-jump{display:inline-flex;align-items:center;font:700 11px/1 var(--f-mono);padding:4px 8px;border:1px solid var(--ink);background:var(--card-2);color:var(--ink);text-decoration:none}
+  .lead-watch-jump:hover{background:var(--lime);color:#121211}
   .lead-cta{display:inline-flex;align-items:center;gap:7px;font:700 12px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.04em;
             padding:10px 15px;background:var(--lime);color:#121211;border:2px solid var(--ink);box-shadow:var(--shadow-sm);
             transition:transform .08s,box-shadow .08s;white-space:nowrap}
@@ -560,6 +580,8 @@ TEMPLATE = ENV.from_string("""
   .lead.lead-dossier .hero-title{font-size:clamp(30px,3vw,46px);line-height:1.05;color:#FFFFFF;max-width:24ch;margin-bottom:18px}
   .lead.lead-dossier .hero-title a:hover{text-decoration-color:var(--lead-accent,var(--lime))}
   .lead.lead-dossier .sw{color:#D4D3CC;font-size:clamp(16px,1.2vw,18px);line-height:1.55;margin-bottom:24px;max-width:58ch}
+  .lead.lead-dossier .lead-quote{background:rgba(20,20,18,.75);color:#D4D3CC;border-left-color:var(--lead-accent,var(--lime))}
+  .lead.lead-dossier .lead-quote cite{color:#9C9B95}
   .lead.lead-dossier .metric-context blockquote{border-left-color:#44443E;color:#D4D3CC}
   .lead.lead-dossier .metric-context a{color:var(--lime)}
   .lead.lead-dossier .lead-intel{margin-top:auto;margin-bottom:0}
@@ -570,6 +592,8 @@ TEMPLATE = ENV.from_string("""
   .lead.lead-dossier .also{margin-top:14px}
   .lead.lead-dossier .lead-foot{border-top-color:#34342F}
   .lead.lead-dossier .lead-intel~.lead-foot{margin-top:16px}
+  .lead.lead-dossier .lead-watch-jump{background:#1D1D1A;border-color:#474740;color:#E8E7E1}
+  .lead.lead-dossier .lead-watch-jump:hover{background:var(--lime);color:#121211;border-color:#121211}
   .lead.lead-dossier .src{color:#D6D5CE}
   .lead.lead-dossier .src img{border-color:#44443E}
   .lead.lead-dossier .ent{background:#1D1D1A;border-color:#474740;color:#E8E7E1}
@@ -665,8 +689,8 @@ TEMPLATE = ENV.from_string("""
   .watch-link,.watch-row a{text-decoration:underline;text-underline-offset:3px}
   .watch-row .src{align-self:start}
   .watch-row blockquote{margin:5px 0;color:var(--muted);font-size:14px}
-  [id^="watch-point-"]{scroll-margin-top:12px}
-  [id^="watch-point-"]:target{box-shadow:inset 4px 0 var(--orange)}
+  [id^="watch-point-"]{scroll-margin-top:84px}
+  [id^="watch-point-"]:target,[id^="watch-point-"].watch-flash{box-shadow:inset 4px 0 var(--orange)}
 
   .empty{padding:40px 26px;text-align:center;border:2px dashed var(--ink);background:var(--card)}
   .empty .big{font:700 20px var(--f-head);margin-bottom:8px;text-transform:uppercase}
@@ -829,8 +853,7 @@ TEMPLATE = ENV.from_string("""
       {% if key_signals %}
       <div class="rail-h"><span>{{ bi("Claves del día","Key points") }}</span><span class="lbl">{{ bi("Selección","Selection") }}</span></div>
       <ol class="keys">
-        {% for key in key_signals %}<li><div>{{ bi(key.es, key.en) }}
-          {{ editorial_sources(key.refs, "Fuentes de la clave", "Sources for this point") }}</div></li>{% endfor %}
+        {% for key in key_signals %}<li><div>{{ bi(key.es, key.en) }}{{ key_sources(key.refs) }}</div></li>{% endfor %}
       </ol>
       {% endif %}
       <div class="rail-foot">
@@ -866,15 +889,17 @@ TEMPLATE = ENV.from_string("""
         <h2 class="hero-title">
           <a href="{{ (hero.url or hero.link)|safe_url }}" target="_blank" rel="noopener noreferrer">{{ bi(hero.display_title, hero.title_en) }}</a>
         </h2>
-        {% if hero.so_what and not hero.impact_from_consequence %}<div class="sw">{{ bi(hero.so_what, hero.so_what_en) }}</div>{% endif %}{% if hero.measurement %}
+        {% if hero.so_what and not hero.impact_from_consequence %}<div class="sw">{{ bi(hero.so_what, hero.so_what_en) }}</div>
+        {% elif hero.lead_quote %}<blockquote class="lead-quote"><p>“{{ hero.lead_quote }}”</p><cite>— {{ hero.source_label }}</cite></blockquote>{% endif %}{% if hero.measurement %}
             {{ measurement(hero) }}{% endif %}
-        {% if hero.impact or hero.watch_next %}
-        <div class="lead-intel {% if hero.impact and hero.watch_next %}two{% endif %}">
+        {% set hero_watch_inline = hero.watch_next and not hero.watch_anchor %}
+        {% if hero.impact or hero_watch_inline %}
+        <div class="lead-intel {% if hero.impact and hero_watch_inline %}two{% endif %}">
           {% if hero.impact %}
           <div class="intel-box pw"><span class="k intel-k">{{ bi("Impacto","Impact") }}</span><span class="intel-v">{{ bi(hero.impact, hero.impact_en) }}</span></div>
           {% endif %}
-          {% if hero.watch_next %}
-          <div class="intel-box wn"><span class="k intel-k">{{ bi("Vigilar","Watch") }}</span><span class="intel-v">{{ watch_text(hero) }}</span></div>
+          {% if hero_watch_inline %}
+          <div class="intel-box wn"><span class="k intel-k">{{ bi("Vigilar","Watch") }}</span><span class="intel-v">{{ bi(hero.watch_next, hero.watch_next_en) }}</span></div>
           {% endif %}
         </div>
         {% endif %}
@@ -889,6 +914,9 @@ TEMPLATE = ENV.from_string("""
             {{ ev_pill(hero) }}
             {% if hero.ents %}
             <div class="ents">{% for e in hero.ents[:4] %}<span class="ent">{{ e }}</span>{% endfor %}</div>
+            {% endif %}
+            {% if hero.watch_anchor %}
+            <a class="watch-link lead-watch-jump" href="#{{ hero.watch_anchor }}">{{ bi("En «Qué vigilar» →","In «What to watch» →") }}</a>
             {% endif %}
           </div>
           <a class="lead-cta" href="{{ (hero.url or hero.link)|safe_url }}" target="_blank" rel="noopener noreferrer">{{ bi("Leer fuente ↗","Read source ↗") }}</a>
@@ -908,6 +936,7 @@ TEMPLATE = ENV.from_string("""
             <div class="cx-body">
               <span class="cx-theme">{{ bi(it.theme_label, it.theme_label_en) }}</span>
               <h3 class="cx-t"><a href="{{ (it.url or it.link)|safe_url }}" target="_blank" rel="noopener noreferrer">{{ bi(it.display_title, it.title_en) }}</a></h3>
+              {% if it.so_what %}<p class="cx-sw">{{ bi(it.so_what, it.so_what_en) }}</p>{% endif %}
               <div class="cx-meta">
                 <span class="src"><img src="{{ it.logo }}" alt="" loading="lazy"/>{{ it.source_label }}</span>
                 {{ ev_pill(it) }}
@@ -1270,6 +1299,16 @@ TEMPLATE = ENV.from_string("""
         var allTab = document.querySelector('#tabs .tab[data-filter="all"]');
         if (allTab) allTab.click();
       }
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) === '#') {
+        var target = document.getElementById(href.slice(1));
+        if (target) {
+          target.classList.remove('watch-flash');
+          void target.offsetWidth;
+          target.classList.add('watch-flash');
+          setTimeout(function(){ target.classList.remove('watch-flash'); }, 2200);
+        }
+      }
     });
   })();
 </script>
@@ -1382,6 +1421,19 @@ def _enrich_cards(items):
         )
         it["impact"] = it["so_what"] if it["impact_from_consequence"] else it["power_shift"]
         it["impact_en"] = it["so_what_en"] if it["impact_from_consequence"] else it["power_shift_en"]
+        lead_quote = ""
+        if it["impact_from_consequence"]:
+            q = ((it.get("evidence") or {}).get("quote") or "").strip()
+            if q:
+                q_norm = re.sub(r"\W+", " ", q).strip().casefold()
+                title_norms = {
+                    re.sub(r"\W+", " ", t).strip().casefold()
+                    for t in (it["display_title"], it["title_en"], it.get("title") or "")
+                    if t
+                }
+                if q_norm and q_norm not in title_norms:
+                    lead_quote = truncate_text(q, 240)
+        it["lead_quote"] = lead_quote
         it["ents"] = item_entities(it)
         it["source_label"] = source_label(it.get("source", ""))
         it["logo"] = source_logo_url(it.get("source", ""), it.get("url") or it.get("link") or "")
@@ -1505,8 +1557,17 @@ def render_index(items, briefing=None, snapshot=None, market=None, nav="daily", 
         hero["accent"] = theme_accent(hero["theme_key"])
         hero["watermark_svg"] = motif_watermark_svg(hero["theme_key"], h_seed)
 
-    # Reservar las primeras lecturas de contexto para la columna derecha.
-    reserved = min(2, len(context)) if hero else 0
+    memory = snapshot.get("memory") or {}
+    watch_results = [
+        w for w in (memory.get("watch_resolved") or [])
+        if w.get("status") == "hit" and w.get("text") and (w.get("evidence") or "").strip()
+        and _safe_url(w.get("evidence_url")) != "#"
+    ]
+    watch_agenda = _watch_agenda(briefing, signals, watch_results)
+
+    # Reservar lecturas de contexto para equilibrar la columna derecha (3 si hay pocos hitos).
+    min_ctx = 3 if len(watch_agenda) < 2 else 2
+    reserved = min(min_ctx, len(context)) if hero else 0
     extra_context = context[reserved:]
     count = max(0, len(signals) - 1)
     complete_rows = (count + len(context)) // 3
@@ -1531,14 +1592,6 @@ def render_index(items, briefing=None, snapshot=None, market=None, nav="daily", 
     # si todo es nuevo (o nada lo es) el filtro no informaria.
     n_new = sum(1 for it in visible if it.get("is_new"))
     show_new_tab = 0 < n_new < len(visible)
-
-    memory = snapshot.get("memory") or {}
-    watch_results = [
-        w for w in (memory.get("watch_resolved") or [])
-        if w.get("status") == "hit" and w.get("text") and (w.get("evidence") or "").strip()
-        and _safe_url(w.get("evidence_url")) != "#"
-    ]
-    watch_agenda = _watch_agenda(briefing, signals, watch_results)
 
     references = briefing.get("evidence") or {}
     by_url = {source_url(it): it for it in items}

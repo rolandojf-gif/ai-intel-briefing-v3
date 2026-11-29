@@ -50,3 +50,31 @@ class WatchAgendaTests(unittest.TestCase):
                                           "evidence": {"watch.0": refs, "watch.1": refs}}, market={})
         self.assertIn("Publicación de los pesos.", html)
         self.assertIn("Apertura de la API.", html)
+
+    def test_hero_omits_empty_watch_box_and_links_clearly_to_adjacent_agenda(self):
+        day = json.loads(Path("docs/data/2026-11-29.json").read_text())
+        html = unescape(render_index(day["items"], briefing=day["briefing"], snapshot=day, market={}))
+        lead = html.split('<article class="lead ', 1)[1].split("</article>", 1)[0]
+        self.assertNotIn('class="intel-box wn"', lead)
+        self.assertNotIn('class="lead-intel two"', lead)
+        self.assertIn('class="watch-link lead-watch-jump" href="#watch-point-2"', lead)
+        self.assertIn("En «Qué vigilar» →", lead)
+        self.assertIn("In «What to watch» →", lead)
+        # Cards below use an explicit upward pointer instead of bare "Ver hito".
+        below = html.split('class="below', 1)[1]
+        self.assertIn("En «Qué vigilar» ↑", below)
+        self.assertNotIn("Ver hito", html)
+
+    def test_hero_shows_verified_source_quote_when_subtitle_moves_to_impact(self):
+        day = json.loads(Path("docs/data/2026-11-29.json").read_text())
+        html = unescape(render_index(day["items"], briefing=day["briefing"], snapshot=day, market={}))
+        lead = html.split('<article class="lead ', 1)[1].split("</article>", 1)[0]
+        self.assertIn('class="lead-quote"', lead)
+        self.assertIn("nearly 23 percent", lead)
+
+        # If the verified quote simply repeats the headline, do not duplicate it.
+        dup = json.loads(Path("docs/data/2026-11-29.json").read_text())
+        dup["items"][0]["evidence"]["quote"] = dup["items"][0]["title"]
+        html_dup = unescape(render_index(dup["items"], briefing=dup["briefing"], snapshot=dup, market={}))
+        lead_dup = html_dup.split('<article class="lead ', 1)[1].split("</article>", 1)[0]
+        self.assertNotIn('class="lead-quote"', lead_dup)
