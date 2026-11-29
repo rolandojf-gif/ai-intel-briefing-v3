@@ -239,20 +239,11 @@
   .pulse-cols i{flex:1;min-width:3px;background:#5B5A55}
   .pulse-cols i.now{background:var(--lime)}
   .pulse-cols i:hover{background:var(--orange)}
-  /* Eje de calendario: barras en su fecha, hoy a dos tercios, futuro vacío a la derecha */
-  .pulse-chart{position:relative;padding-top:16px}
-  .pulse-cols.cal{display:block;position:relative;border-bottom:1px solid #5B5A55}
-  .pulse-cols.cal i{position:absolute;bottom:0;min-width:2px;box-sizing:border-box;border-right:1px solid var(--asphalt)}
-  .pulse-future{position:absolute;top:0;bottom:0;right:0;overflow:hidden;border-left:1px dashed #5B5A55;
-    background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(232,231,225,.05) 6px 7px)}
-  .pulse-future em{position:absolute;bottom:6px;left:8px;right:4px;overflow:hidden;text-overflow:ellipsis;font:400 10px var(--f-mono);font-style:normal;color:#77766F;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
-  .pulse-today{position:absolute;top:-16px;bottom:0;width:0;border-left:1px solid var(--lime)}
-  .pulse-today b{position:absolute;top:0;left:4px;font:700 10px var(--f-mono);color:var(--lime);letter-spacing:.06em;white-space:nowrap}
-  .pulse-axis{position:relative;height:16px;margin-top:4px}
-  .pulse-axis span{position:absolute;top:0;transform:translateX(-50%);font:400 10px var(--f-mono);color:#9C9B95;white-space:nowrap}
-  .pulse-axis span::before{content:"";position:absolute;top:-4px;left:50%;height:3px;border-left:1px solid #5B5A55}
-  .pulse-axis span.start{transform:none} .pulse-axis span.start::before{left:0}
-  .pulse-axis span.end{transform:translateX(-100%)} .pulse-axis span.end::before{left:auto;right:0}
+  /* Termómetro a ~2/3 del ancho (hoy no queda pegado a la derecha) y fechas aproximadas debajo */
+  .pulse-chart{width:var(--w,68%)}
+  .pulse-axis{position:relative;height:15px;margin-top:5px}
+  .pulse-axis>span{position:absolute;top:0;transform:translateX(-50%);font:400 10px var(--f-mono);color:#9C9B95;white-space:nowrap}
+  .pulse-axis>span.start,.pulse-axis>span.end{transform:none}
   .pulse-note{font:400 11px/1.4 var(--f-mono);color:#9C9B95;margin-top:8px}
 
 
@@ -559,7 +550,7 @@
     .grid,.vc-flow{grid-template-columns:minmax(0,1fr)}
     .vc-arrow{display:none}
     .tq{flex:0 0 170px}
-    .pulse{grid-template-columns:1fr}
+    .pulse{grid-template-columns:1fr} .pulse-chart{width:85%} .pulse-cols{gap:2px}
     .cx,.watch-row{grid-template-columns:1fr;gap:5px}
     .lead-media .hero-img{aspect-ratio:16/9;max-height:240px}
     .lead.lead-dossier .lead-body,.lead-body{padding:18px 16px}
@@ -787,18 +778,12 @@
       </div>
       <div class="pulse-hist">
         
-        
-        <div class="pulse-chart">
-          <div class="pulse-cols cal">
-            <span class="pulse-future" style="left:65.854%"><em><span class="l-es">Próximas 4 semanas</span><span class="l-en" lang="en">Next 4 weeks</span></em></span>
-            <i class="" style="left:0.0%;width:1.22%;height:79%" title="2026-10-07 · 79"></i><i class="" style="left:3.659%;width:1.22%;height:82%" title="2026-10-10 · 82"></i><i class="" style="left:6.098%;width:1.22%;height:44%" title="2026-10-12 · 44"></i><i class="" style="left:8.537%;width:1.22%;height:63%" title="2026-10-14 · 63"></i><i class="" style="left:10.976%;width:1.22%;height:63%" title="2026-10-16 · 63"></i><i class="" style="left:13.415%;width:1.22%;height:80%" title="2026-10-18 · 80"></i><i class="" style="left:15.854%;width:1.22%;height:69%" title="2026-10-20 · 69"></i><i class="" style="left:18.293%;width:1.22%;height:82%" title="2026-10-22 · 82"></i><i class="" style="left:20.732%;width:1.22%;height:83%" title="2026-10-24 · 83"></i><i class="" style="left:23.171%;width:1.22%;height:49%" title="2026-10-26 · 49"></i><i class="" style="left:25.61%;width:1.22%;height:84%" title="2026-10-28 · 84"></i><i class="" style="left:28.049%;width:1.22%;height:81%" title="2026-10-30 · 81"></i><i class="" style="left:30.488%;width:1.22%;height:76%" title="2026-11-01 · 76"></i><i class="" style="left:32.927%;width:1.22%;height:47%" title="2026-11-03 · 47"></i><i class="" style="left:35.366%;width:1.22%;height:70%" title="2026-11-05 · 70"></i><i class="" style="left:46.341%;width:1.22%;height:39%" title="2026-11-14 · 39"></i><i class="" style="left:47.561%;width:1.22%;height:78%" title="2026-11-15 · 78"></i><i class="" style="left:48.78%;width:1.22%;height:92%" title="2026-11-16 · 92"></i><i class="" style="left:50.0%;width:1.22%;height:88%" title="2026-11-17 · 88"></i><i class="" style="left:51.22%;width:1.22%;height:84%" title="2026-11-18 · 84"></i><i class="" style="left:52.439%;width:1.22%;height:92%" title="2026-11-19 · 92"></i><i class="" style="left:53.659%;width:1.22%;height:86%" title="2026-11-20 · 86"></i><i class="" style="left:54.878%;width:1.22%;height:88%" title="2026-11-21 · 88"></i><i class="" style="left:56.098%;width:1.22%;height:83%" title="2026-11-22 · 83"></i><i class="" style="left:57.317%;width:1.22%;height:35%" title="2026-11-23 · 35"></i><i class="" style="left:58.537%;width:1.22%;height:92%" title="2026-11-24 · 92"></i><i class="" style="left:59.756%;width:1.22%;height:94%" title="2026-11-25 · 94"></i><i class="" style="left:60.976%;width:1.22%;height:98%" title="2026-11-26 · 98"></i><i class="" style="left:62.195%;width:1.22%;height:85%" title="2026-11-27 · 85"></i><i class="" style="left:63.415%;width:1.22%;height:60%" title="2026-11-28 · 60"></i><i class="now" style="left:64.634%;width:1.22%;height:46%" title="2026-11-29 · 46"></i>
-            <span class="pulse-today" style="left:65.244%"><b><span class="l-es">HOY</span><span class="l-en" lang="en">TODAY</span></b></span>
+        <div class="pulse-chart" style="--w:68%">
+          <div class="pulse-cols">
+            <i class="" style="height:82%" title="2026-10-10 · 82"></i><i class="" style="height:44%" title="2026-10-12 · 44"></i><i class="" style="height:63%" title="2026-10-14 · 63"></i><i class="" style="height:63%" title="2026-10-16 · 63"></i><i class="" style="height:80%" title="2026-10-18 · 80"></i><i class="" style="height:69%" title="2026-10-20 · 69"></i><i class="" style="height:82%" title="2026-10-22 · 82"></i><i class="" style="height:83%" title="2026-10-24 · 83"></i><i class="" style="height:49%" title="2026-10-26 · 49"></i><i class="" style="height:84%" title="2026-10-28 · 84"></i><i class="" style="height:81%" title="2026-10-30 · 81"></i><i class="" style="height:76%" title="2026-11-01 · 76"></i><i class="" style="height:47%" title="2026-11-03 · 47"></i><i class="" style="height:70%" title="2026-11-05 · 70"></i><i class="" style="height:39%" title="2026-11-14 · 39"></i><i class="" style="height:78%" title="2026-11-15 · 78"></i><i class="" style="height:92%" title="2026-11-16 · 92"></i><i class="" style="height:88%" title="2026-11-17 · 88"></i><i class="" style="height:84%" title="2026-11-18 · 84"></i><i class="" style="height:92%" title="2026-11-19 · 92"></i><i class="" style="height:86%" title="2026-11-20 · 86"></i><i class="" style="height:88%" title="2026-11-21 · 88"></i><i class="" style="height:83%" title="2026-11-22 · 83"></i><i class="" style="height:35%" title="2026-11-23 · 35"></i><i class="" style="height:92%" title="2026-11-24 · 92"></i><i class="" style="height:94%" title="2026-11-25 · 94"></i><i class="" style="height:98%" title="2026-11-26 · 98"></i><i class="" style="height:85%" title="2026-11-27 · 85"></i><i class="" style="height:60%" title="2026-11-28 · 60"></i><i class="now" style="height:46%" title="2026-11-29 · 46"></i>
           </div>
-          <div class="pulse-axis">
-            <span class="start" style="left:0.0%"><span class="l-es">7 oct</span><span class="l-en" lang="en">Oct 7</span></span><span class="" style="left:17.073%"><span class="l-es">21 oct</span><span class="l-en" lang="en">Oct 21</span></span><span class="" style="left:34.146%"><span class="l-es">4 nov</span><span class="l-en" lang="en">Nov 4</span></span><span class="" style="left:51.22%"><span class="l-es">18 nov</span><span class="l-en" lang="en">Nov 18</span></span><span class="" style="left:85.366%"><span class="l-es">16 dic</span><span class="l-en" lang="en">Dec 16</span></span>
-          </div>
+          <div class="pulse-axis"><span class="start" style="left:0"><span class="l-es">10 oct</span><span class="l-en" lang="en">Oct 10</span></span><span class="" style="left:35.0%"><span class="l-es">30 oct</span><span class="l-en" lang="en">Oct 30</span></span><span class="" style="left:65.0%"><span class="l-es">19 nov</span><span class="l-en" lang="en">Nov 19</span></span><span class="end" style="right:0"><span class="l-es">29 nov</span><span class="l-en" lang="en">Nov 29</span></span></div>
         </div>
-        
         <div class="pulse-note">
           <span class="l-es">Más intenso que el 10 % de las últimas 29 ediciones</span><span class="l-en" lang="en">Hotter than 10% of the last 29 editions</span> · <span class="l-es">mide cuánta señal trae el día, no el progreso hacia la AGI</span><span class="l-en" lang="en">measures how much signal the day carries, not progress towards AGI</span>
         </div>
@@ -837,8 +822,8 @@
             
             <a class="tq" href="https://www.investing.com/crypto/bitcoin/btc-usd" target="_blank" rel="noopener noreferrer" title="Bitcoin · Investing.com">
               <span class="tq-n">Bitcoin</span>
-              <span class="tq-p">58,764.81 US$</span>
-              <span class="m-chg neg">-0.94%</span>
+              <span class="tq-p">58,753.26 US$</span>
+              <span class="m-chg neg">-0.96%</span>
               <svg viewBox="0 0 100 24" class="spark neg"><polyline fill="none" stroke="#C81E3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="2.0,6.1 9.4,6.0 16.8,11.0 24.2,13.8 31.5,21.9 38.9,18.5 46.3,15.7 53.7,15.6 61.1,19.4 68.5,17.8 75.8,17.5 83.2,19.1 90.6,20.5 98.0,22.0"/></svg>
             </a>
             
@@ -846,9 +831,9 @@
             
             <a class="tq" href="https://www.investing.com/crypto/ethereum/eth-usd" target="_blank" rel="noopener noreferrer" title="Ethereum · Investing.com">
               <span class="tq-n">Ethereum</span>
-              <span class="tq-p">1,623.90 US$</span>
-              <span class="m-chg neg">-1.34%</span>
-              <svg viewBox="0 0 100 24" class="spark neg"><polyline fill="none" stroke="#C81E3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="2.0,6.3 9.4,6.0 16.8,9.8 24.2,11.3 31.5,22.0 38.9,17.1 46.3,14.0 53.7,15.0 61.1,17.4 68.5,16.4 75.8,16.6 83.2,18.7 90.6,19.9 98.0,21.6"/></svg>
+              <span class="tq-p">1,626.77 US$</span>
+              <span class="m-chg neg">-1.17%</span>
+              <svg viewBox="0 0 100 24" class="spark neg"><polyline fill="none" stroke="#C81E3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="2.0,6.3 9.4,6.0 16.8,9.8 24.2,11.3 31.5,22.0 38.9,17.1 46.3,14.0 53.7,15.0 61.1,17.4 68.5,16.4 75.8,16.6 83.2,18.7 90.6,19.9 98.0,21.4"/></svg>
             </a>
             
             
@@ -940,8 +925,8 @@
             
             <a class="tq" href="https://www.investing.com/crypto/bitcoin/btc-usd" target="_blank" rel="noopener noreferrer" tabindex="-1" title="Bitcoin · Investing.com">
               <span class="tq-n">Bitcoin</span>
-              <span class="tq-p">58,764.81 US$</span>
-              <span class="m-chg neg">-0.94%</span>
+              <span class="tq-p">58,753.26 US$</span>
+              <span class="m-chg neg">-0.96%</span>
               <svg viewBox="0 0 100 24" class="spark neg"><polyline fill="none" stroke="#C81E3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="2.0,6.1 9.4,6.0 16.8,11.0 24.2,13.8 31.5,21.9 38.9,18.5 46.3,15.7 53.7,15.6 61.1,19.4 68.5,17.8 75.8,17.5 83.2,19.1 90.6,20.5 98.0,22.0"/></svg>
             </a>
             
@@ -949,9 +934,9 @@
             
             <a class="tq" href="https://www.investing.com/crypto/ethereum/eth-usd" target="_blank" rel="noopener noreferrer" tabindex="-1" title="Ethereum · Investing.com">
               <span class="tq-n">Ethereum</span>
-              <span class="tq-p">1,623.90 US$</span>
-              <span class="m-chg neg">-1.34%</span>
-              <svg viewBox="0 0 100 24" class="spark neg"><polyline fill="none" stroke="#C81E3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="2.0,6.3 9.4,6.0 16.8,9.8 24.2,11.3 31.5,22.0 38.9,17.1 46.3,14.0 53.7,15.0 61.1,17.4 68.5,16.4 75.8,16.6 83.2,18.7 90.6,19.9 98.0,21.6"/></svg>
+              <span class="tq-p">1,626.77 US$</span>
+              <span class="m-chg neg">-1.17%</span>
+              <svg viewBox="0 0 100 24" class="spark neg"><polyline fill="none" stroke="#C81E3A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="2.0,6.3 9.4,6.0 16.8,9.8 24.2,11.3 31.5,22.0 38.9,17.1 46.3,14.0 53.7,15.0 61.1,17.4 68.5,16.4 75.8,16.6 83.2,18.7 90.6,19.9 98.0,21.4"/></svg>
             </a>
             
             
