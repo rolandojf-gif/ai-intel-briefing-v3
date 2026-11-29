@@ -189,6 +189,15 @@ class ScheduledPublicationTests(unittest.TestCase):
         rebuild.assert_called_once()
         self.generate.assert_not_called()
 
+    def test_rebuild_only_reuses_saved_analysis_without_gemini(self):
+        with patch.dict('os.environ', {'REBUILD_ONLY': '1', 'GITHUB_EVENT_NAME': 'workflow_dispatch'}), \
+             patch.object(daily, 'rebuild_analysis', wraps=daily.rebuild_analysis) as rebuild:
+            daily.run(self.day)
+        rebuild.assert_called_once()
+        self.generate.assert_not_called()
+        page = Path('docs/index.html').read_text(encoding='utf-8')
+        self.assertIn(f'data-date="{self.day.isoformat()}"', page)
+
     def test_silent_failure_of_renderer_blocks_publication(self):
         Path('docs/weekly.html').unlink()
         with patch('src.weekly.main'):

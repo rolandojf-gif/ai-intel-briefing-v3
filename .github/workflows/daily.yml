@@ -27,6 +27,10 @@ on:
         description: "Lanzado por el programador de Netlify (se comporta como programado)"
         type: boolean
         default: false
+      rebuild_only:
+        description: "Solo reconstruir la web desde el análisis de hoy ya guardado (sin Gemini)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -135,6 +139,7 @@ jobs:
           FORCE_GEMINI: ${{ (github.event_name != 'workflow_dispatch' || inputs.force_gemini != false) && '1' || '0' }}
           FORCE_GEMINI_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force_refresh && '1' || '0' }}
           FROM_SCHEDULER: ${{ github.event_name == 'workflow_dispatch' && inputs.from_scheduler && '1' || '0' }}
+          REBUILD_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.rebuild_only && '1' || '0' }}
         run: |
           python -m src.newtab_daily
 

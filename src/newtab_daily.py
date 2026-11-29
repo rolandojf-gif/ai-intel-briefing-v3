@@ -278,7 +278,17 @@ def rebuild_analysis(day: date, snapshot: dict) -> None:
     from src.main import write_web_edition
     from src.memory import load_history
 
-    history = load_history(DATA, today=day.isoformat(), days=10)
+    stamp = day.isoformat()
+    # El pulso se recalcula con el código actual: un cambio en el gráfico se
+    # ve al reconstruir, sin volver a pagar el análisis de Gemini.
+    try:
+        from src.pulse import CHART_PAST_DAYS, pulse_block
+        long_history = load_history(DATA, today=stamp, days=CHART_PAST_DAYS + 10)
+        # Solo en memoria: el JSON del análisis no se toca al reintentar.
+        snapshot = {**snapshot, 'pulse': pulse_block(long_history, snapshot['items'], stamp)}
+    except Exception as exc:  # el pulso es accesorio: nunca frena la publicación
+        print(f'NEXUS: no se pudo recalcular el pulso ({exc}); se usa el guardado.')
+    history = load_history(DATA, today=stamp, days=10)
     write_web_edition(snapshot['items'], snapshot, history)
     publish_analysis(day)
 
@@ -295,6 +305,17 @@ def run(day: date, mode: str = 'auto') -> None:
     stamp = day.isoformat()
     retry = mode == 'auto' and scheduled and os.getenv('FORCE_GEMINI_REFRESH') != '1'
     restored = os.getenv('RADAR_SNAPSHOT_RESTORED') == 'true'
+    # Reconstruir la web desde el análisis ya guardado (cambios de diseño), sin Gemini.
+    if os.getenv('REBUILD_ONLY') == '1':
+        snapshot = reusable_snapshot(DATA / f'{stamp}.json', stamp)
+        if not snapshot:
+            raise RuntimeError(f'No hay análisis guardado del {stamp} que reconstruir.')
+        print(f'NEXUS: reconstruyendo la web del {stamp} desde el análisis guardado (sin Gemini).')
+        rebuild_analysis(day, snapshot)
+        missing = incomplete_outputs(DATA.parent, stamp)
+        if missing:
+            raise RuntimeError(f'Publicación incompleta del {stamp}: {", ".join(missing)}')
+        return
     if retry and not restored and already_published(day, analysis):
         print(f'NEXUS: la edición del {stamp} ya está publicada.')
         return
