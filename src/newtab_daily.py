@@ -282,8 +282,8 @@ def rebuild_analysis(day: date, snapshot: dict) -> None:
     # El pulso se recalcula con el código actual: un cambio en el gráfico se
     # ve al reconstruir, sin volver a pagar el análisis de Gemini.
     try:
-        from src.pulse import CHART_PAST_DAYS, pulse_block
-        long_history = load_history(DATA, today=stamp, days=CHART_PAST_DAYS + 10)
+        from src.pulse import HISTORY_EDITIONS, pulse_block
+        long_history = load_history(DATA, today=stamp, days=HISTORY_EDITIONS + 10)
         # Solo en memoria: el JSON del análisis no se toca al reintentar.
         snapshot = {**snapshot, 'pulse': pulse_block(long_history, snapshot['items'], stamp)}
     except Exception as exc:  # el pulso es accesorio: nunca frena la publicación

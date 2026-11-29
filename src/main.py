@@ -1437,8 +1437,8 @@ def main():
     pulse, who_moves = {}, []
     if not degraded:
         try:
-            from src.pulse import CHART_PAST_DAYS, movers, pulse_block
-            long_history = load_history(data_dir, today=today, days=CHART_PAST_DAYS + 10)
+            from src.pulse import HISTORY_EDITIONS, movers, pulse_block
+            long_history = load_history(data_dir, today=today, days=HISTORY_EDITIONS + 10)
             pulse = pulse_block(long_history, final_items, today)
             who_moves = movers(long_history, final_items)
             from src.pulse import activity_from_pulse
