@@ -16,6 +16,7 @@ from markupsafe import Markup
 from src.brand import BASE_CSS as BRAND_CSS, HEAD as BRAND_HEAD, HTML_ATTRS, THEME_JS, bi, credits as brand_credits, header as brand_header, seo_head
 from src.evidence import UNVERIFIED, canonical_url, measurement_context, source_evidence, source_url
 from src.config import LEAD_SLOT_COUNT, demote_repeats_from_lead, radar_today_str
+from src.pulse import pulse_chart
 
 
 # -- Utilidades de texto -----------------------------------------------------
@@ -302,6 +303,7 @@ def item_entities(item: dict, limit: int = 5) -> list[str]:
 ENV = Environment(autoescape=select_autoescape(["html", "xml"]))
 ENV.filters["safe_url"] = _safe_url
 ENV.globals["bi"] = bi
+ENV.globals["pulse_chart"] = pulse_chart
 
 TEMPLATE = ENV.from_string("""
 {%- macro watch_text(it) -%}
@@ -430,6 +432,20 @@ TEMPLATE = ENV.from_string("""
   .pulse-cols i{flex:1;min-width:3px;background:#5B5A55}
   .pulse-cols i.now{background:var(--lime)}
   .pulse-cols i:hover{background:var(--orange)}
+  /* Eje de calendario: barras en su fecha, hoy a dos tercios, futuro vacío a la derecha */
+  .pulse-chart{position:relative;padding-top:16px}
+  .pulse-cols.cal{display:block;position:relative;border-bottom:1px solid #5B5A55}
+  .pulse-cols.cal i{position:absolute;bottom:0;min-width:2px;box-sizing:border-box;border-right:1px solid var(--asphalt)}
+  .pulse-future{position:absolute;top:0;bottom:0;right:0;overflow:hidden;border-left:1px dashed #5B5A55;
+    background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(232,231,225,.05) 6px 7px)}
+  .pulse-future em{position:absolute;bottom:6px;left:8px;right:4px;overflow:hidden;text-overflow:ellipsis;font:400 10px var(--f-mono);font-style:normal;color:#77766F;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+  .pulse-today{position:absolute;top:-16px;bottom:0;width:0;border-left:1px solid var(--lime)}
+  .pulse-today b{position:absolute;top:0;left:4px;font:700 10px var(--f-mono);color:var(--lime);letter-spacing:.06em;white-space:nowrap}
+  .pulse-axis{position:relative;height:16px;margin-top:4px}
+  .pulse-axis span{position:absolute;top:0;transform:translateX(-50%);font:400 10px var(--f-mono);color:#9C9B95;white-space:nowrap}
+  .pulse-axis span::before{content:"";position:absolute;top:-4px;left:50%;height:3px;border-left:1px solid #5B5A55}
+  .pulse-axis span.start{transform:none} .pulse-axis span.start::before{left:0}
+  .pulse-axis span.end{transform:translateX(-100%)} .pulse-axis span.end::before{left:auto;right:0}
   .pulse-note{font:400 11px/1.4 var(--f-mono);color:#9C9B95;margin-top:8px}
 
 
@@ -940,9 +956,23 @@ TEMPLATE = ENV.from_string("""
         <div class="pulse-bar" role="img" aria-label="{{ pulse.value }} / 100"><i style="width:{{ pulse.value }}%"></i></div>
       </div>
       <div class="pulse-hist">
+        {% set chart = pulse_chart(pulse.series) %}
+        {% if chart %}
+        <div class="pulse-chart">
+          <div class="pulse-cols cal">
+            <span class="pulse-future" style="left:{{ chart.future }}%"><em>{{ bi("Próximas " ~ (chart.future_days // 7) ~ " semanas", "Next " ~ (chart.future_days // 7) ~ " weeks") }}</em></span>
+            {% for b in chart.bars %}<i class="{% if b.now %}now{% endif %}" style="left:{{ b.left }}%;width:{{ b.width }}%;height:{{ [b.value, 4]|max }}%" title="{{ b.date }} · {{ b.value }}"></i>{% endfor %}
+            <span class="pulse-today" style="left:{{ chart.today }}%"><b>{{ bi("HOY","TODAY") }}</b></span>
+          </div>
+          <div class="pulse-axis">
+            {% for t in chart.ticks %}<span class="{{ t.edge }}" style="left:{{ t.left }}%">{{ bi(t.es, t.en) }}</span>{% endfor %}
+          </div>
+        </div>
+        {% else %}
         <div class="pulse-cols">
           {% for p in pulse.series %}<i class="{% if loop.last %}now{% endif %}" style="height:{{ [p.value, 4]|max }}%" title="{{ p.date }} · {{ p.value }}"></i>{% endfor %}
         </div>
+        {% endif %}
         <div class="pulse-note">
           {% if pulse.hotter_than is not none %}{{ bi("Más intenso que el " ~ pulse.hotter_than ~ " % de las últimas " ~ pulse.editions ~ " ediciones", "Hotter than " ~ pulse.hotter_than ~ "% of the last " ~ pulse.editions ~ " editions") }} · {% endif %}{{ bi("mide cuánta señal trae el día, no el progreso hacia la AGI", "measures how much signal the day carries, not progress towards AGI") }}
         </div>

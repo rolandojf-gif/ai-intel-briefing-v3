@@ -1,7 +1,7 @@
 """Indicadores propios: pulso de la carrera, quién la mueve y banda de mercados."""
 import unittest
 
-from src.pulse import movers, pulse_block, pulse_of
+from src.pulse import CHART_FUTURE_DAYS, movers, pulse_block, pulse_chart, pulse_of
 
 
 def sig(score, *ents):
@@ -26,6 +26,32 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(b["hotter_than"], 50)
         self.assertEqual(b["editions"], 2)
         self.assertIsNone(pulse_block([], [sig(80)], "hoy")["hotter_than"])
+
+    def test_series_covers_eight_weeks_but_percentile_keeps_last_editions(self):
+        from datetime import date, timedelta
+        start = date(2026, 9, 1)
+        hist = [{"date": (start + timedelta(days=i)).isoformat(), "items": [sig(80)] * 3} for i in range(80)]
+        today = (start + timedelta(days=80)).isoformat()
+        b = pulse_block(hist, [sig(80)] * 6, today)
+        self.assertEqual(len(b["series"]), 56)             # 55 días previos + hoy
+        self.assertEqual(b["series"][0]["date"], "2026-09-26")
+        self.assertEqual(b["editions"], 29)
+        self.assertEqual(b["hotter_than"], 100)
+
+    def test_chart_puts_today_two_thirds_in_and_leaves_gaps(self):
+        series = [{"date": "2026-10-05", "value": 40}, {"date": "2026-10-20", "value": 50},
+                  {"date": "2026-11-29", "value": 60}]
+        c = pulse_chart(series)
+        span = 56 + CHART_FUTURE_DAYS
+        self.assertEqual([b["left"] for b in c["bars"]], [0.0, round(15 * 100 / span, 3), round(55 * 100 / span, 3)])
+        self.assertTrue(c["bars"][-1]["now"])
+        self.assertTrue(60 < c["today"] < 70)
+        self.assertEqual(c["ticks"][0]["es"], "5 oct")          # la escala arranca en la primera barra
+        self.assertEqual(c["ticks"][0]["en"], "Oct 5")
+        self.assertEqual(c["ticks"][0]["edge"], "start")
+        self.assertTrue(any(t["left"] > c["future"] for t in c["ticks"]))   # fechas también en el futuro
+        self.assertIsNone(pulse_chart([{"date": "d", "value": 1}]))
+        self.assertIsNone(pulse_chart([]))
 
     def test_movers_rank_by_weight_and_show_trend(self):
         hist = ([{"items": [sig(90, "Google"), sig(50, "OpenAI")]}] * 5      # ventana anterior
@@ -70,6 +96,20 @@ class TickerTests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion", html)
         self.assertIn('<strong>67</strong>', html)
         self.assertIn("Hotter than 80% of the last 20 editions", html)
+        self.assertNotIn('class="pulse-chart"', html)   # fechas no ISO: barras seguidas, sin eje
+
+    def test_pulse_chart_renders_calendar_axis_with_today_marker(self):
+        from src.render import render_index
+        snap = {"date": "2026-11-29", "pulse": {"value": 60, "hotter_than": 50, "editions": 2,
+                "series": [{"date": "2026-10-05", "value": 40}, {"date": "2026-11-29", "value": 60}]}}
+        html = render_index([{"title_es": "A", "layer": "signal", "score": 90, "url": "https://e.com/a"}],
+                            briefing={"thesis": "t"}, snapshot=snap, market={})
+        chart = html.split('class="pulse-chart"')[1].split('class="pulse-note"')[0]
+        self.assertIn("pulse-today", chart)
+        self.assertIn("TODAY", chart)
+        self.assertIn("HOY", chart)
+        self.assertIn("Oct 5", chart)
+        self.assertIn("Next 4 weeks", chart)
         self.assertNotIn('class="movers"', html)
 
     def test_no_pulse_block_without_data(self):
