@@ -15,6 +15,34 @@ PENDING = re.compile(
     r"\b(no|not|never|false|debunked|denies|deny|denied|declines?|refuses?|if|will|plans?|expects?|"
     r"desmiente|desmentido|nunca|niega|prevé|planea|espera|si)\b|n['’]t\b", re.I,
 )
+RECAP_TITLE = re.compile(
+    r"(?:[:—–-]\s*(?:a\s+|the\s+|full\s+|complete\s+)?(?:timeline|recap|roundup|explainer|cronolog[ií]a)\b"
+    r"|\btimeline\s+of\b"
+    r"|^timeline\s*:"
+    r"|\b(?:everything|all|what)\s+we\s+know(?:\s+so\s+far)?\b"
+    r"|\blive\s+(?:updates?|blog|coverage)\b"
+    r"|\b(?:weekly|daily|monthly)\s+(?:roundup|recap|digest)\b)",
+    re.I,
+)
+RECAP_URL_PATH = re.compile(
+    r"(?:^|/|-)(?:a-timeline|timeline|live-updates|live-blog)(?:/|$|-)",
+    re.I,
+)
+
+
+def is_recap_article(item) -> bool:
+    """Detecta cronologías vivas y recopilatorios cuyo resumen RSS suele quedar congelado."""
+    title = (item.get("title") or "").strip()
+    if title and RECAP_TITLE.search(title):
+        return True
+    url = source_url(item)
+    if url:
+        try:
+            if RECAP_URL_PATH.search(urlsplit(url).path):
+                return True
+        except ValueError:
+            pass
+    return False
 
 
 def sentences(text):
@@ -134,6 +162,17 @@ def qualify_item(item, result):
     source_title_es = (result.get("source_title_es") or "").strip()
     if not percentages_supported(source_title_es, [title]):
         source_title_es = ""
+    recap = is_recap_article(item)
+    if recap:
+        # En cronologías y recopilatorios vivos el resumen RSS suele quedarse congelado
+        # con un hecho antiguo; anclar siempre al titular real de la fuente.
+        quote_in_title = bool(evidence and evidence["quote"] in title)
+        evidence = source_evidence(item, title)
+        item["title_es"], item["title_en"] = source_title_es or title, title
+        item["power_shift"], item["power_shift_en"] = "", ""
+        item["watch_next"], item["watch_next_en"] = "", ""
+        if not quote_in_title:
+            item["so_what"], item["so_what_en"] = "", ""
     # Si el extracto no cubre las cifras de ambos titulares, usar el título de
     # la fuente y su traducción. En ese caso la referencia debe ser ese título.
     headlines = " ".join(item.get(k) or "" for k in ("title_es", "title_en"))
@@ -146,7 +185,7 @@ def qualify_item(item, result):
                     so_what=UNVERIFIED[0], so_what_en=UNVERIFIED[1],
                     power_shift="", power_shift_en="", watch_next="", watch_next_en="")
     else:
-        summary = item.get("summary") or ""
+        summary = "" if recap else (item.get("summary") or "")
         # Una cautela en otra frase (p. ej., el aviso legal de una OPV)
         # no invalida el acto documentado. Conserva el contexto que rodea la cita.
         context = [sentences(title)[0], sentences(summary)[0], evidence["quote"]]
@@ -157,7 +196,7 @@ def qualify_item(item, result):
         prospective = PROSPECTIVE.search(evidence["quote"])
         if uncertain or prospective:
             kind = "speculation"
-        elif kind == "confirmed" and not primary_source(item):
+        elif kind == "confirmed" and (recap or not primary_source(item)):
             kind = "reported"
         item.update(evidence=evidence, evidence_kind=kind)
         for idx, lang in enumerate(("es", "en")):

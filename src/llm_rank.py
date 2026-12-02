@@ -58,6 +58,8 @@ NO LE IMPORTA (marcar como noise):
 - Aplicaciones verticales de IA sin relevancia para la carrera frontier
   (IA en deportes, sanidad de consumo, entretenimiento, marketing).
 - Benchmarks de bajo impacto y comparativas sin consecuencia.
+- Cronologías vivas, recopilatorios y resúmenes reciclados ("a timeline", "what we know",
+  "everything we know", "live updates", "recap", "roundup") sin un hecho nuevo concreto en el titular.
 """
 
 
@@ -246,9 +248,10 @@ def rank_batch(
         if cleaned_recent:
             recent_lines = "\n".join(f"{i}. {h}" for i, h in enumerate(cleaned_recent, 1))
             recent_block = (
-                "HISTÓRICO RECIENTE (ediciones anteriores y seguimientos abiertos; si un item solo repite "
-                "lo mismo sin dato, precio, lanzamiento ni consecuencia nueva, indica repeat_of "
-                "y copia prior_quote del número citado):\n"
+                "HISTÓRICO RECIENTE (ediciones anteriores y seguimientos abiertos; refleja el estado actual "
+                "de las historias en curso: si un item solo repite lo mismo sin dato, precio, lanzamiento "
+                "ni consecuencia nueva, indica repeat_of y copia prior_quote del número citado; nunca "
+                "publiques como noticia de hoy un hecho antiguo ya superado por este histórico):\n"
                 f"{recent_lines}\n\n"
             )
 
@@ -267,8 +270,12 @@ def rank_batch(
         "- 'context' es para el análisis de fondo y lo secundario: aporta perspectiva pero no\n"
         "  cambia nada hoy.\n"
         "- 'noise' es marketing corporativo, contrataciones rutinarias (no cúpula de actores clave), becas, webinars, eventos, patrocinios,\n"
-        "  tutoriales, bumps de versión, papers incrementales y verticales de nicho.\n"
+        "  tutoriales, bumps de versión, papers incrementales, verticales de nicho y recopilatorios/cronologías vivas\n"
+        "  ('a timeline', 'what we know', 'live updates', 'recap') cuyo resumen RSS repite hechos pasados.\n"
         "  Aquí sí sé implacable: eso no llega nunca al radar.\n"
+        "- Cronologías y artículos actualizados ('a timeline', 'everything we know', 'recap'): su resumen RSS suele\n"
+        "  quedar congelado en el primer día de la historia. NUNCA conviertas un hecho pasado de ese resumen en titular\n"
+        "  de última hora ni contradigas el estado actual del HISTÓRICO RECIENTE.\n"
         "- relevance mide relevancia para ESTE lector, no calidad del artículo.\n"
         "  Un artículo excelente sobre algo que no le importa tiene relevance baja.\n"
         "- so_what: la consecuencia, no el resumen. Si no sabes decir qué consecuencia tiene,\n"

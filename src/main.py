@@ -12,8 +12,18 @@ import statistics
 import re
 import traceback
 from email.utils import parsedate_to_datetime
+from urllib.parse import urlsplit
 
-from src.evidence import LABELS, PENDING, UNCERTAIN, canonical_url, percentages_supported, qualify_item, source_evidence
+from src.evidence import (
+    LABELS,
+    PENDING,
+    UNCERTAIN,
+    canonical_url,
+    is_recap_article,
+    percentages_supported,
+    qualify_item,
+    source_evidence,
+)
 from src.fetch import clip_text, fetch_rss, resolve_items_google_news
 from src.fetch_x import fetch_x_search, fetch_x_user
 from src.render import render_index
@@ -58,7 +68,11 @@ def env_int(name: str, default: int) -> int:
 
 def merge_briefings(briefs: list[dict], published: list[dict]) -> dict:
     """Construye el JSON público solo con referencias a señales que han pasado el gate."""
-    by_id = {it["_rid"]: it for it in published if it.get("evidence") and "_rid" in it}
+    by_id = {
+        it["_rid"]: it
+        for it in published
+        if it.get("evidence") and "_rid" in it and not is_recap_article(it)
+    }
     out = {"signals": [], "risks": [], "watch": [], "entities_top": [],
            "signals_en": [], "risks_en": [], "watch_en": [], "evidence": {}}
     for brief in briefs:
@@ -505,6 +519,37 @@ def build_source_health(configured: list[str], items: list[dict], x_layer: dict 
     }
 
 
+SYNDICATED_HOSTS = {"finance.yahoo.com", "news.yahoo.com", "yahoo.com", "msn.com", "aol.com"}
+
+
+def _is_syndicated(it: dict) -> bool:
+    url = it.get("url") or it.get("link") or ""
+    try:
+        host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+    except ValueError:
+        return False
+    return host in SYNDICATED_HOSTS
+
+
+def _attach_related(lead: dict, other: dict) -> None:
+    lead_source = lead.get("source")
+    sources = lead.setdefault("other_sources", [])
+    related = lead.setdefault("related", [])
+    pairs = [(other.get("source"), other.get("url") or other.get("link") or "")] + [
+        (r.get("source"), r.get("url") or "") for r in (other.get("related") or []) if isinstance(r, dict)
+    ]
+    for source, url in pairs:
+        if not source or source == lead_source:
+            continue
+        if source not in sources:
+            sources.append(source)
+        if url and all(r.get("url") != url for r in related):
+            related.append({"source": source, "url": url})
+    for source in other.get("other_sources") or []:
+        if source and source != lead_source and source not in sources:
+            sources.append(source)
+
+
 def dedup_items(items: list[dict]) -> list[dict]:
     # El juicio semántico se hace tras el ranking. Con 3 palabras compartidas
     # se perdían cambios de precio y otras novedades antes de llegar al modelo.
@@ -514,16 +559,15 @@ def dedup_items(items: list[dict]) -> list[dict]:
         key = _source_text(it)
         lead = seen.get(key)
         if lead is not None and key[0]:
-            source = it.get("source")
-            if source and source != lead.get("source"):
-                sources = lead.setdefault("other_sources", [])
-                if source not in sources:
-                    sources.append(source)
-                url = it.get("url") or it.get("link")
-                if url:
-                    related = lead.setdefault("related", [])
-                    if all(r["url"] != url for r in related):
-                        related.append({"source": source, "url": url})
+            # Si la copia previa vino por un agregador sindicado (p. ej. Yahoo Finance)
+            # y llega el medio original (p. ej. TechCrunch), priorizar la fuente original.
+            if _is_syndicated(lead) and not _is_syndicated(it):
+                _attach_related(it, lead)
+                idx = deduped.index(lead)
+                deduped[idx] = it
+                seen[key] = it
+            else:
+                _attach_related(lead, it)
             continue
         seen[key] = it
         deduped.append(it)
@@ -750,6 +794,9 @@ def compute_noise_penalty(it: dict) -> int:
     ]
     if any(tok in text for tok in fluff_tokens):
         penalty += 12
+
+    if is_recap_article(it):
+        penalty += 18
 
     entities = [e for e in (it.get("entities") or []) if isinstance(e, str) and e.strip()]
     if (it.get("primary") or "").strip() == "misc" and not entities:
@@ -1138,10 +1185,14 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
         noise_penalty = compute_noise_penalty(it)
         strategic_theme = infer_strategic_theme(it)
 
+        recap = is_recap_article(it)
+        if recap and it.get("verdict") == "signal":
+            it["verdict"] = "context"
+
         # Freshness bonus: prioritize breaking/recent items (<24-48h)
         age_days = item_age_days(it)
         recency_boost = 0
-        if age_days is not None:
+        if age_days is not None and not recap:
             if age_days == 0:
                 recency_boost = 12
             elif age_days == 1:
@@ -1159,6 +1210,9 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
         if it.get("evidence_kind") == "unverified":
             final_score = min(final_score, 68)
             ranking_reason += "+unverified_cap(68)"
+        if recap:
+            final_score = min(final_score, 70)
+            ranking_reason += "+recap_cap(70)"
 
         it["noise_penalty"] = noise_penalty
         it["final_score"] = final_score
@@ -1198,6 +1252,7 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
         if x.get("verdict") not in ("noise", "duplicate", "unrated")
         and x.get("llm_score") is not None
         and not x.get("is_repeat")
+        and not is_recap_article(x)
         and (
             x.get("verdict") == "signal"
             or (bool(x.get("power_shift")) and int(x.get("final_score") or 0) >= POWER_SHIFT_FLOOR)
@@ -1221,8 +1276,11 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
         # rescata items de relevancia alta: viene relleno en ~75% de los casos,
         # asi que sin umbral no filtraba nada.
         is_signal = (
-            it.get("verdict") == "signal"
-            or (bool(it.get("power_shift")) and int(it.get("final_score") or 0) >= POWER_SHIFT_FLOOR)
+            not is_recap_article(it)
+            and (
+                it.get("verdict") == "signal"
+                or (bool(it.get("power_shift")) and int(it.get("final_score") or 0) >= POWER_SHIFT_FLOOR)
+            )
         )
         repeat_capped = (
             bool(it.get("is_repeat"))

@@ -175,3 +175,93 @@ class HistoricalRegressionTests(unittest.TestCase):
         self.assertEqual(b["evidence"]["thesis"], [it["evidence"]])
         b = main.merge_briefings([rejected], [dict(it, evidence={})])
         self.assertNotIn("thesis", b["evidence"])
+
+    def test_living_timeline_cannot_fabricate_breaking_signal_or_briefing_from_stale_rss_summary(self):
+        timeline = {
+            "_rid": 1,
+            "title": "The unfolding Jensen Huang scandal: a timeline",
+            "summary": "Jensen Huang has resigned from Nvidia following an affair, which could have ramifications for national security.",
+            "url": "https://techcrunch.com/2026/12/01/nvidia-ceo-jensen-huangs-affair-with-alleged-chinese-spy-a-timeline/",
+            "source": "TechCrunch AI",
+            "score": 89,
+            "heuristic_score": 89,
+            "adjusted_score": 89,
+        }
+        llm_res = {
+            "verdict": "signal",
+            "relevance": 100,
+            "theme": "geopolitics_power",
+            "evidence_kind": "confirmed",
+            "evidence_quote": timeline["summary"],
+            "source_title_es": "El escándalo de Jensen Huang: una cronología",
+            "headline_es": "Jensen Huang dimite como CEO de Nvidia tras un escándalo",
+            "headline_en": "Jensen Huang resigns as Nvidia CEO after scandal",
+            "so_what": "La dimisión crea incertidumbre crítica en Nvidia.",
+            "so_what_en": "Resignation creates critical uncertainty at Nvidia.",
+            "power_shift": "AMD gana / NVIDIA pierde",
+            "power_shift_en": "AMD gains / NVIDIA loses",
+            "watch_next": "Anuncio del nuevo CEO de Nvidia.",
+            "watch_next_en": "Announcement of Nvidia's new CEO.",
+        }
+        published = main.apply_llm_results([timeline], {1: llm_res})
+        self.assertEqual(len(published), 1)
+        out = published[0]
+        self.assertEqual(out["layer"], "context")
+        self.assertLessEqual(out["final_score"], 70)
+        self.assertIn("cronología", out["title_es"])
+        self.assertNotIn("dimite", out["title_es"].lower())
+        self.assertIn("a timeline", out["title_en"].lower())
+        self.assertNotIn("resigns", out["title_en"].lower())
+        self.assertEqual(out["evidence"]["quote"], timeline["title"])
+        self.assertEqual(out["evidence_kind"], "reported")
+        self.assertEqual(out["so_what"], "")
+        self.assertEqual(out["power_shift"], "")
+        self.assertEqual(out["watch_next"], "")
+
+        brief = {
+            "thesis": "La dimisión de Huang sacude Nvidia",
+            "thesis_en": "Huang resignation shakes Nvidia",
+            "signals": ["Jensen Huang dimite como CEO de Nvidia."],
+            "signals_en": ["Jensen Huang resigns as Nvidia CEO."],
+            "watch": ["Anuncio del nuevo CEO de Nvidia."],
+            "watch_en": ["Announcement of Nvidia's new CEO."],
+            "references": [
+                {"field": "thesis", "index": 0, "ids": [1]},
+                {"field": "signals", "index": 0, "ids": [1]},
+                {"field": "watch", "index": 0, "ids": [1]},
+            ],
+        }
+        merged = main.merge_briefings([brief], published)
+        self.assertEqual(merged["signals"], [])
+        self.assertEqual(merged["watch"], [])
+        self.assertNotIn("dimisión", merged["thesis"].lower())
+
+    def test_dedup_prefers_original_publisher_over_syndicated_aggregator(self):
+        yahoo = {
+            "title": "The unfolding Jensen Huang scandal: a timeline",
+            "summary": "Same syndicated summary.",
+            "source": "Yahoo Finance (AI & semis)",
+            "url": "https://finance.yahoo.com/technology/ai/articles/nvidia-ceo-jensen-huang-affair-170419585.html?.tsrc=rss",
+        }
+        tc = {
+            "title": "The unfolding Jensen Huang scandal: a timeline",
+            "summary": "Same syndicated summary.",
+            "source": "TechCrunch AI",
+            "url": "https://techcrunch.com/2026/12/01/nvidia-ceo-jensen-huangs-affair-with-alleged-chinese-spy-a-timeline/",
+        }
+        out = main.dedup_items([yahoo, tc])
+        self.assertEqual(len(out), 1)
+        self.assertEqual(out[0]["source"], "TechCrunch AI")
+        self.assertEqual(out[0]["url"], tc["url"])
+        self.assertIn("Yahoo Finance (AI & semis)", out[0]["other_sources"])
+        self.assertEqual(out[0]["related"][0]["url"], yahoo["url"])
+
+    def test_recap_detector_avoids_false_positives_on_breaking_news(self):
+        from src.evidence import is_recap_article
+
+        self.assertTrue(is_recap_article({"title": "The unfolding Jensen Huang scandal: a timeline", "url": "https://example.org/x"}))
+        self.assertTrue(is_recap_article({"title": "Outage day 2: here's everything we know", "url": "https://example.org/x"}))
+        self.assertTrue(is_recap_article({"title": "Live updates: Congressional AI hearing", "url": "https://example.org/x"}))
+        self.assertTrue(is_recap_article({"title": "Scandal overview", "url": "https://techcrunch.com/2026/12/01/foo-a-timeline/"}))
+        self.assertFalse(is_recap_article({"title": "Nvidia confirms Blackwell delivery timeline for Q1", "url": "https://nvidianews.nvidia.com/news/blackwell"}))
+        self.assertFalse(is_recap_article({"title": "Amazon debuts open weights AI model Ergo", "url": "https://venturebeat.com/ergo"}))
