@@ -127,7 +127,7 @@ def previously_seen(day: date, days: int = 5) -> tuple[set[str], set[str]]:
             except (OSError, ValueError, TypeError):
                 continue
             for item in items:
-                key = url_key(item.get('link') or item.get('url') or '')
+                key = item.get('uid') or url_key(item.get('link') or item.get('url') or '')
                 if key:
                     urls.add(key)
                 key = title_key(item.get('title') or '')
@@ -154,6 +154,7 @@ def theme_for(item: dict) -> str:
 def select_new(items: list[dict], day: date, *, now: datetime | None = None, seen: tuple[set[str], set[str]] | None = None) -> list[dict]:
     """Novedades con enlaces reales, sin duplicados ni posts antiguos."""
     from src.score import score_item
+    from src.tiers import calibrate, source_tier
     from email.utils import parsedate_to_datetime
 
     now = now or datetime.now(timezone.utc)
@@ -164,8 +165,9 @@ def select_new(items: list[dict], day: date, *, now: datetime | None = None, see
     for item in items:
         url = (item.get('link') or '').strip()
         title = (item.get('title') or '').strip()
-        key = url_key(url)
+        key = item.get('uid') or url_key(url)
         title_id = title_key(title)
+        tier = source_tier(item)
         if not (key and title_id) or key in known_urls or title_id in known_titles:
             continue
         published = item.get('published')
@@ -187,8 +189,9 @@ def select_new(items: list[dict], day: date, *, now: datetime | None = None, see
             continue
         scored = score_item(title, item.get('summary') or '', item.get('source') or '')
         score = int(scored.get('score') or 0)
-        if score < 30:
+        if score < 30 and tier != 0:
             continue
+        score, _ = calibrate(score, item)
         chosen.append({
             'title': title,
             'link': url,
@@ -196,6 +199,8 @@ def select_new(items: list[dict], day: date, *, now: datetime | None = None, see
             'summary': item.get('summary') or '',
             'image_url': item.get('image_url') or '',
             'source': item.get('source') or 'RSS',
+            'source_tier': tier,
+            **{k: item[k] for k in ('uid', 'consecuencia', 'motivo', 'origin', 'related') if k in item},
             'final_score': score,
             'score': score,
             'strategic_theme': theme_for(item),
@@ -205,7 +210,7 @@ def select_new(items: list[dict], day: date, *, now: datetime | None = None, see
         })
         known_urls.add(key)
         known_titles.add(title_id)
-    chosen.sort(key=lambda it: (it['final_score'], it.get('published') or ''), reverse=True)
+    chosen.sort(key=lambda it: (it['source_tier'] == 0, it['final_score'], it.get('published') or ''), reverse=True)
     return chosen[:MAX_RSS_ITEMS]
 
 
@@ -278,7 +283,10 @@ def rebuild_analysis(day: date, snapshot: dict) -> None:
     from src.main import write_web_edition
     from src.memory import load_history
 
+    from src.tiers import recalibrate_snapshot
+
     stamp = day.isoformat()
+    snapshot = recalibrate_snapshot(snapshot)
     # El pulso se recalcula con el código actual: un cambio en el gráfico se
     # ve al reconstruir, sin volver a pagar el análisis de Gemini.
     try:

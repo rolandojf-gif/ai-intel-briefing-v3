@@ -7,10 +7,29 @@
 #
 # El gate de Gemini decide qué sobrevive. El cap solo limita cuántos candidatos
 # aporta cada fuente, no qué se publica.
+#
+# tier: autoridad de la fuente. Fija el techo del score DESPUÉS del LLM (ver
+# src/tiers.py): 0 = MOLOCH.SH y 1 = fuente primaria, sin techo; 2 = medios
+# técnicos y análisis de referencia, 85; 3 = prensa generalista y agregadores, 74.
+# Toda fuente debe declararlo; sin tier cuenta como 3.
+# official_hosts: solo en búsquedas que mezclan la web de un lab con prensa ajena;
+# lo que enlaza a esos dominios es tier 1 y el resto se queda con su `tier`.
 
 sources:
+  # ── Tier 0: observatorio propio ─────────────────────────────────
+  # Parte diario de MOLOCH.SH, con datos ya medidos y contrastados. Nunca se
+  # descarta como ruido y un parte vacío («sin cambios») no es una fuente caída.
+  - name: MOLOCH.SH
+    tier: 0
+    type: rss
+    url: https://moloch-sh.netlify.app/data/parte.xml
+    limit: 10
+    cap: 3
+    tags: [models, benchmarks, economics, frontier]
+
   # ── Prensa Generalista & Negocios de IA ─────────────────────────
   - name: Reuters AI
+    tier: 2
     type: rss
     url: https://news.google.com/rss/search?q=site:reuters.com+(AI+OR+%22artificial+intelligence%22+OR+Nvidia+OR+OpenAI+OR+Anthropic+OR+TSMC)&hl=en-US&gl=US&ceid=US:en
     limit: 10
@@ -18,6 +37,7 @@ sources:
     tags: [business, geopol, industry, models]
 
   - name: Bloomberg Tech
+    tier: 2
     type: rss
     url: https://news.google.com/rss/search?q=site:bloomberg.com+(AI+OR+%22artificial+intelligence%22+OR+Nvidia+OR+OpenAI+OR+Anthropic+OR+TSMC)&hl=en-US&gl=US&ceid=US:en
     limit: 10
@@ -25,6 +45,7 @@ sources:
     tags: [business, finance, chips, market]
 
   - name: Business Insider Tech
+    tier: 3
     type: rss
     url: https://feeds.businessinsider.com/custom/all
     limit: 10
@@ -35,6 +56,7 @@ sources:
   # /rss/topstories tambien). El feed por tickers sigue vivo y es mas afin a la
   # tesis: noticias de las empresas de chips e hyperscalers que sigue el radar.
   - name: Yahoo Finance (AI & semis)
+    tier: 3
     type: rss
     url: https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA,TSM,AMD,AVGO,ASML,MSFT&region=US&lang=en-US
     limit: 10
@@ -46,6 +68,7 @@ sources:
   # El feed directo responde 429 a las IPs de GitHub Actions (tambien /feed/).
   # Mismo patron que Reuters y Bloomberg: Google News + decodificacion de URL.
   - name: VentureBeat AI
+    tier: 3
     type: rss
     url: https://news.google.com/rss/search?q=site:venturebeat.com+AI&hl=en-US&gl=US&ceid=US:en
     limit: 8
@@ -53,6 +76,7 @@ sources:
     tags: [tech, models, enterprise, agents]
 
   - name: The Verge AI
+    tier: 3
     type: rss
     url: https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
     limit: 8
@@ -60,6 +84,7 @@ sources:
     tags: [tech, models, product]
 
   - name: TechCrunch AI
+    tier: 3
     type: rss
     url: https://techcrunch.com/category/artificial-intelligence/feed/
     limit: 8
@@ -67,6 +92,7 @@ sources:
     tags: [tech, startups, models, compute]
 
   - name: Ars Technica AI
+    tier: 3
     type: rss
     url: https://feeds.arstechnica.com/arstechnica/technology-lab
     limit: 8
@@ -74,6 +100,7 @@ sources:
     tags: [tech, engineering, science]
 
   - name: TechRadar AI
+    tier: 3
     type: rss
     url: https://www.techradar.com/rss
     limit: 8
@@ -83,6 +110,7 @@ sources:
 
   # ── Frontier Labs: Fuentes Primarias ──────────────────────────────
   - name: OpenAI
+    tier: 1
     type: rss
     url: https://openai.com/news/rss.xml
     limit: 8
@@ -90,6 +118,7 @@ sources:
     tags: [labs, models, frontier]
 
   - name: Anthropic
+    tier: 1
     type: rss
     url: https://tim-hilde.github.io/anthropic-rss/rss.xml
     limit: 8
@@ -97,6 +126,7 @@ sources:
     tags: [labs, models, frontier]
 
   - name: DeepMind Blog
+    tier: 1
     type: rss
     url: https://deepmind.google/blog/rss.xml
     limit: 8
@@ -104,6 +134,7 @@ sources:
     tags: [labs, models, frontier]
 
   - name: Google AI Blog
+    tier: 1
     type: rss
     url: https://blog.google/technology/ai/rss/
     limit: 8
@@ -111,6 +142,7 @@ sources:
     tags: [labs, models]
 
   - name: Mistral
+    tier: 1
     type: rss
     url: https://mistral.ai/rss.xml
     limit: 6
@@ -118,6 +150,7 @@ sources:
     tags: [labs, models, open_weights]
 
   - name: Meta AI
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:ai.meta.com&hl=en-US&gl=US&ceid=US:en
     limit: 8
@@ -125,6 +158,7 @@ sources:
     tags: [labs, models, frontier, open_weights]
 
   - name: xAI
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:x.ai/news&hl=en-US&gl=US&ceid=US:en
     limit: 8
@@ -132,6 +166,7 @@ sources:
     tags: [labs, models, frontier]
 
   - name: Microsoft Official
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:blogs.microsoft.com+(AI+OR+OpenAI+OR+Azure+OR+Copilot+OR+Maia+OR+datacenter)&hl=en-US&gl=US&ceid=US:en
     limit: 8
@@ -139,6 +174,7 @@ sources:
     tags: [labs, compute, models, enterprise]
 
   - name: Amazon / AWS Press
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:press.aboutamazon.com+(AWS+OR+Anthropic+OR+Trainium+OR+Bedrock+OR+AI+OR+datacenter)&hl=en-US&gl=US&ceid=US:en
     limit: 8
@@ -146,6 +182,7 @@ sources:
     tags: [labs, compute, chips, enterprise]
 
   - name: Apple Newsroom (AI)
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:apple.com/newsroom+(%22Apple+Intelligence%22+OR+%22Siri+AI%22+OR+AI+OR+silicon)&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -155,12 +192,14 @@ sources:
 
   # ── Benchmarks Independientes & Evaluación ──────────────────────────
   - name: Artificial Analysis
+    tier: 1
     type: artificial_analysis
     limit: 8
     cap: 1
     tags: [benchmarks, economics, models, frontier]
 
   - name: ARC Prize
+    tier: 1
     type: rss
     url: https://arcprize.org/feed.xml
     limit: 6
@@ -172,6 +211,7 @@ sources:
   # fichas de precio de modelos. The Decoder cubre el mismo nicho: precio,
   # benchmarks y economia de modelos frontier, con fecha fiable.
   - name: The Decoder
+    tier: 2
     type: rss
     url: https://the-decoder.com/feed/
     limit: 6
@@ -179,6 +219,7 @@ sources:
     tags: [models, economics, benchmarks]
 
   - name: Epoch AI
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:epoch.ai&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -186,6 +227,7 @@ sources:
     tags: [compute, economics, analysis, frontier]
 
   - name: Import AI
+    tier: 2
     type: rss
     url: https://jack-clark.net/feed/
     limit: 4
@@ -195,6 +237,7 @@ sources:
 
   # ── China Stack ───────────────────────────────────────────────────────
   - name: Qwen (Alibaba)
+    tier: 1
     type: rss
     url: https://qwenlm.github.io/blog/index.xml
     limit: 6
@@ -202,6 +245,7 @@ sources:
     tags: [china, models, open_weights]
 
   - name: Alibaba / Qwen News
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=(site:alibabagroup.com+OR+site:alibabacloud.com)+(Qwen+OR+AI+OR+T-Head+OR+chip)&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -209,6 +253,7 @@ sources:
     tags: [china, labs, models, chips]
 
   - name: DeepSeek Releases
+    tier: 1
     type: rss
     url: https://github.com/deepseek-ai/DeepSeek-V3/releases.atom
     limit: 5
@@ -216,6 +261,8 @@ sources:
     tags: [china, models, open_weights]
 
   - name: DeepSeek News
+    tier: 3
+    official_hosts: [deepseek.com]
     type: rss
     url: https://news.google.com/rss/search?q=site:deepseek.com+OR+%22DeepSeek%22+model+OR+API&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -223,6 +270,8 @@ sources:
     tags: [china, labs, models, open_weights]
 
   - name: Zhipu AI (GLM)
+    tier: 3
+    official_hosts: [z.ai, zhipuai.cn]
     type: rss
     url: https://news.google.com/rss/search?q=site:z.ai+OR+site:zhipuai.cn+OR+%22Zhipu+AI%22+GLM&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -230,6 +279,8 @@ sources:
     tags: [china, labs, models, open_weights]
 
   - name: MiniMax
+    tier: 3
+    official_hosts: [minimax.io, minimaxi.com]
     type: rss
     url: https://news.google.com/rss/search?q=site:minimax.io+OR+site:minimaxi.com+OR+%22MiniMax%22+AI+model&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -237,6 +288,7 @@ sources:
     tags: [china, labs, models]
 
   - name: Moonshot (Kimi)
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:kimi.com/blog+OR+site:moonshot.ai/blog&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -244,6 +296,7 @@ sources:
     tags: [china, labs, models, open_weights]
 
   - name: ChinaTalk
+    tier: 2
     type: rss
     url: https://www.chinatalk.media/feed
     limit: 6
@@ -253,6 +306,7 @@ sources:
 
   # ── Economía de Modelos & Infraestructura Hardware ──────────────────────
   - name: Together AI
+    tier: 1
     type: rss
     url: https://www.together.ai/blog/rss.xml
     limit: 6
@@ -260,6 +314,7 @@ sources:
     tags: [models, economics, benchmarks]
 
   - name: SemiAnalysis
+    tier: 2
     type: rss
     url: https://semianalysis.com/feed/
     limit: 6
@@ -267,6 +322,7 @@ sources:
     tags: [compute, chips, analysis, economics]
 
   - name: SemiWiki
+    tier: 1
     type: rss
     url: https://semiwiki.com/feed/
     limit: 6
@@ -274,6 +330,7 @@ sources:
     tags: [infra, chips]
 
   - name: NVIDIA Newsroom
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:nvidianews.nvidia.com&hl=en-US&gl=US&ceid=US:en
     limit: 8
@@ -281,6 +338,7 @@ sources:
     tags: [infra, chips, market, labs]
 
   - name: NVIDIA Blog (AI)
+    tier: 1
     type: rss
     url: https://blogs.nvidia.com/blog/category/deep-learning/feed/
     limit: 6
@@ -288,6 +346,7 @@ sources:
     tags: [infra, chips]
 
   - name: TSMC Press
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:pr.tsmc.com/english&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -295,6 +354,7 @@ sources:
     tags: [infra, chips, market]
 
   - name: ASML Press
+    tier: 1
     type: rss
     url: https://news.google.com/rss/search?q=site:investor.asml.com+-buyback&hl=en-US&gl=US&ceid=US:en
     limit: 6
@@ -303,6 +363,7 @@ sources:
 
 
   - name: Fabricated Knowledge
+    tier: 2
     type: rss
     url: https://www.fabricatedknowledge.com/feed
     limit: 5
@@ -310,6 +371,7 @@ sources:
     tags: [chips, economics, analysis]
 
   - name: Stratechery
+    tier: 2
     type: rss
     url: https://stratechery.com/feed/
     limit: 5
@@ -317,6 +379,7 @@ sources:
     tags: [market_power, economics, analysis]
 
   - name: Interconnects
+    tier: 2
     type: rss
     url: https://www.interconnects.ai/feed
     limit: 6
@@ -324,6 +387,7 @@ sources:
     tags: [research, analysis, frontier]
 
   - name: Latent Space
+    tier: 2
     type: rss
     url: https://www.latent.space/feed
     limit: 6
@@ -331,6 +395,7 @@ sources:
     tags: [analysis, engineering, agents]
 
   - name: Simon Willison (AI & LLMs)
+    tier: 1
     type: rss
     url: https://simonwillison.net/atom/everything/
     limit: 8
@@ -338,6 +403,7 @@ sources:
     tags: [agents, mcp, coding, tools]
 
   - name: Hugging Face Blog
+    tier: 1
     type: rss
     url: https://huggingface.co/blog/feed.xml
     limit: 6
@@ -347,6 +413,7 @@ sources:
   # ── X: capa primaria de labs. Kill switch: 0 posts en todas las cuentas
   # apaga la capa entera (no 6 "fuentes muertas"). X_DISABLED=1 fuerza el corte.
   - name: X @OpenAI
+    tier: 1
     type: x
     username: OpenAI
     limit: 6
@@ -354,6 +421,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: X @sama
+    tier: 1
     type: x
     username: sama
     limit: 6
@@ -361,6 +429,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: X @AnthropicAI
+    tier: 1
     type: x
     username: AnthropicAI
     limit: 6
@@ -370,6 +439,7 @@ sources:
   # @xai ya no existe en X (404 en todos los espejos, 2026-11). Las novedades
   # de producto de xAI salen por @grok.
   - name: X @grok
+    tier: 1
     type: x
     username: grok
     limit: 6
@@ -377,6 +447,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: X @nvidia
+    tier: 1
     type: x
     username: nvidia
     limit: 6
@@ -384,6 +455,7 @@ sources:
     tags: [infra, chips, x, labs]
 
   - name: X @karpathy
+    tier: 2
     type: x
     username: karpathy
     limit: 6
@@ -391,6 +463,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: X @gdb
+    tier: 1
     type: x
     username: gdb
     limit: 6
@@ -398,6 +471,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: X @DeepSeek_AI
+    tier: 1
     type: x
     username: DeepSeek_AI
     limit: 6
@@ -405,6 +479,7 @@ sources:
     tags: [labs, x, china]
 
   - name: X @GoogleDeepMind
+    tier: 1
     type: x
     username: GoogleDeepMind
     limit: 6
@@ -412,6 +487,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: Hacker News (alto voltaje)
+    tier: 2
     type: rss
     url: https://hnrss.org/newest?q=AI+OR+LLM+OR+OpenAI+OR+Nvidia&points=150
     limit: 8

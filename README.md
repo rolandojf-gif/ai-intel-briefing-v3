@@ -39,6 +39,20 @@ The site is designed as a strategic radar, not a raw feed:
 - Weekly shows trend momentum, narrative rotation, breakouts, new entrants, and source/entity concentration.
 - Scoring prioritizes hard signals such as API availability, pricing, compute, capex, policy, and shipped model changes over promotional noise.
 
+## Source tiers
+
+Every source in `feeds/feeds.yaml` declares a `tier`. `src/tiers.py` applies hard ceilings after the LLM score:
+
+| Tier | Sources | Ceiling |
+|---|---|---|
+| 0 | MOLOCH.SH daily brief (never dropped as noise) | none |
+| 1 | Primary: labs, vendors, evaluators, official accounts | none, but 92+ needs a reported or confirmed fact and LLM relevance of 90+ |
+| 2 | Technical press and reference analysis | 85 |
+| 3 | General press and aggregators (default) | 74 |
+| any | Source does not verify the conclusion | 55, never a signal |
+
+The weekly Top 6 merges same-day items about the same fact or debate (`src/topics.py`) and keeps the best-tier source. Editions saved before the tiers existed are rescaled in memory; their JSON is not rewritten.
+
 ## X Sources (free)
 
 X ingestion is API-free:

@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from src.evidence import PENDING, PROSPECTIVE, UNCERTAIN, sentences, source_evidence
+from src.tiers import recalibrate_snapshot
 
 
 # -- Carga de historico ------------------------------------------------------
@@ -47,7 +48,7 @@ def load_history(data_dir: Path, today: str, days: int = 10) -> list[dict]:
             data = json.loads(p.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 data.setdefault("date", p.stem)
-                out.append(data)
+                out.append(recalibrate_snapshot(data))
         except Exception:
             continue
     return out

@@ -11,3 +11,6 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # Las portadas y los JSON se reescriben cada mañana con el mismo nombre:
+    # navegador y CDN deben revalidar siempre. Cubre /, /weekly y /data/*.json.
+    Cache-Control = "public, max-age=0, must-revalidate"
