@@ -9,8 +9,9 @@
 # aporta cada fuente, no qué se publica.
 #
 # tier: autoridad de la fuente. Fija el techo del score DESPUÉS del LLM (ver
-# src/tiers.py): 0 = MOLOCH.SH y 1 = fuente primaria, sin techo; 2 = medios
-# técnicos y análisis de referencia, 85; 3 = prensa generalista y agregadores, 74.
+# src/tiers.py): 0 = MOLOCH.SH y 1 = fuente primaria, sin techo (84 si el LLM le
+# da relevancia < 80); 2 = medios técnicos, análisis de referencia y cuentas
+# personales de directivos, 85; 3 = prensa generalista y agregadores, 74.
 # Toda fuente debe declararlo; sin tier cuenta como 3.
 # official_hosts: solo en búsquedas que mezclan la web de un lab con prensa ajena;
 # lo que enlaza a esos dominios es tier 1 y el resto se queda con su `tier`.
@@ -92,7 +93,7 @@ sources:
     tags: [tech, startups, models, compute]
 
   - name: Ars Technica AI
-    tier: 3
+    tier: 2
     type: rss
     url: https://feeds.arstechnica.com/arstechnica/technology-lab
     limit: 8
@@ -314,7 +315,7 @@ sources:
     tags: [models, economics, benchmarks]
 
   - name: SemiAnalysis
-    tier: 2
+    tier: 1
     type: rss
     url: https://semianalysis.com/feed/
     limit: 6
@@ -421,7 +422,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: X @sama
-    tier: 1
+    tier: 2
     type: x
     username: sama
     limit: 6
@@ -463,7 +464,7 @@ sources:
     tags: [labs, x, frontier]
 
   - name: X @gdb
-    tier: 1
+    tier: 2
     type: x
     username: gdb
     limit: 6

@@ -295,7 +295,7 @@ def _source_selection_key(it: dict, now_utc: datetime | None = None) -> tuple[in
     """Ordena candidatos dentro de cada fuente antes de aplicar `cap`.
 
     Usa una ventana móvil de 30h en vez de `timestamp // 86400` (medianoche UTC):
-    como el radar corre a las 03:37 UTC, cortar a las 00:00 UTC hacía que cualquier
+    como el radar corre de madrugada, cortar a las 00:00 UTC hacía que cualquier
     pieza menor publicada de madrugada desplazara a las grandes noticias del día
     anterior en EE. UU./Europa antes siquiera de llegar a Gemini.
     """

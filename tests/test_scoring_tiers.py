@@ -151,9 +151,9 @@ class TierTests(unittest.TestCase):
         expected = {
             0: ["MOLOCH.SH"],
             1: ["OpenAI", "Anthropic", "DeepMind Blog", "METR", "Epoch AI", "SemiWiki",
-                "Simon Willison (AI & LLMs)", "X @OpenAI", "X @AnthropicAI"],
+                "Simon Willison (AI & LLMs)", "SemiAnalysis", "Hugging Face Blog", "X @OpenAI", "X @AnthropicAI"],
             2: ["Reuters AI", "Bloomberg Tech", "Stratechery", "Interconnects", "Latent Space", "The Decoder",
-                "Hacker News (alto voltaje)"],
+                "Hacker News (alto voltaje)", "Ars Technica AI", "X @sama", "X @gdb", "X @karpathy"],
             3: ["TechRadar AI", "Yahoo Finance (AI & semis)", "Business Insider Tech", "TechCrunch AI",
                 "The Verge AI", "VentureBeat AI", "Fuente desconocida"],
         }
@@ -190,6 +190,15 @@ class TierTests(unittest.TestCase):
             self.assertEqual(calibrate(107.75, {**base, "evidence_kind": kind})[0], 91)
         for name in ("The Decoder", "TechCrunch AI"):
             self.assertLess(calibrate(112, {**base, "source": name})[0], 92)
+
+
+    def test_minor_primary_news_stays_below_good_analysis(self):
+        minor = {"source": "OpenAI", "evidence_kind": "confirmed", "llm_score": 79}
+        self.assertEqual(calibrate(95, minor)[0], 84)
+        self.assertEqual(calibrate(60, minor)[0], 60)
+        self.assertEqual(calibrate(95, {**minor, "llm_score": 80})[0], 91)
+        self.assertEqual(calibrate(95, {**minor, "source": "MOLOCH.SH"})[0], 91)
+        self.assertLess(calibrate(95, minor)[0], calibrate(95, {**minor, "source": "The Decoder", "llm_score": 95})[0])
 
 
 class VerificationBrakeTests(unittest.TestCase):

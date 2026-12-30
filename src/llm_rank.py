@@ -207,6 +207,14 @@ SYSTEM = (
 # Se fija aqui para no depender del valor por defecto del SDK.
 GEMINI_API_VERSION = "v1beta"
 
+# El modelo se cambia sin tocar código con la variable de entorno GEMINI_MODEL
+# (en el cron, la variable GEMINI_MODEL del repositorio en GitHub Actions).
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+
+
+def gemini_model() -> str:
+    return (os.getenv("GEMINI_MODEL") or "").strip() or DEFAULT_GEMINI_MODEL
+
 
 def make_client():
     return genai.Client(http_options={"api_version": GEMINI_API_VERSION})
@@ -214,7 +222,7 @@ def make_client():
 
 def rank_batch(
     items: list[dict],
-    model: str = "gemini-2.5-flash",
+    model: str | None = None,
     recent_headlines: list[str] | None = None,
 ) -> dict:
     """items: dicts con keys id, source, title, summary, url.
@@ -224,7 +232,8 @@ def rank_batch(
     global client
     if client is None:
         client = make_client()
-    model = (os.getenv("GEMINI_MODEL") or model).strip()
+    model = model or gemini_model()
+    print(f"Gemini model: {model}")
 
     payload = []
     for it in items:

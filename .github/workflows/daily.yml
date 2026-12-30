@@ -8,10 +8,14 @@ on:
   # Dos intentos: GitHub retrasa las tareas en hora en punto (la de las 05:00
   # arrancaba hacia las 12:30). La segunda no hace nada si la primera ya
   # publico la edicion del dia (ver already_published en src/newtab_daily.py).
+  # MOLOCH.SH publica su parte hacia las 04:55 de Madrid: a las 05:32 (04:32 UTC
+  # en invierno, 03:32 UTC en verano) ya entra el del mismo dia. Las dos webs
+  # siguen la hora de Madrid, asi que el margen no cambia con el horario de verano.
+  # Quien cumple la hora es netlify/lib/scheduler-core.mjs: cambiar los dos a la vez.
   schedule:
-    - cron: "37 4 * * *"
+    - cron: "32 5 * * *"
       timezone: "Europe/Madrid"
-    - cron: "37 6 * * *"
+    - cron: "32 7 * * *"
       timezone: "Europe/Madrid"
   workflow_dispatch:
     inputs:
@@ -135,6 +139,9 @@ jobs:
       - name: Generate Gemini/RSS edition
         id: generate
         env:
+          # Variable del repositorio (Settings > Secrets and variables > Actions >
+          # Variables). Sin definir, se usa DEFAULT_GEMINI_MODEL de src/llm_rank.py.
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           RADAR_SNAPSHOT_RESTORED: ${{ steps.checkpoint.outputs.cache-hit }}
           FORCE_GEMINI: ${{ (github.event_name != 'workflow_dispatch' || inputs.force_gemini != false) && '1' || '0' }}
           FORCE_GEMINI_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.force_refresh && '1' || '0' }}

@@ -4,7 +4,9 @@ export const REPO = 'rolandojf-gif/ai-intel-briefing-v3';
 export const WORKFLOW = 'daily.yml';
 // Horas de Madrid a las que se lanza la edicion: el primer intento y un
 // reintento por si el primero falla. El segundo no repite si ya se publico.
-export const MADRID_SLOTS = [{ hour: 4, minute: 37 }, { hour: 6, minute: 37 }];
+// Van unos 35 minutos detras de MOLOCH.SH (publica hacia las 04:55 de Madrid)
+// para que su parte entre el mismo dia. Mismas horas que el cron de daily.yml.
+export const MADRID_SLOTS = [{ hour: 5, minute: 32 }, { hour: 7, minute: 32 }];
 
 /** Hora de Madrid (con horario de verano) para un instante dado. */
 export function madridTime(date = new Date()) {
@@ -16,8 +18,8 @@ export function madridTime(date = new Date()) {
 }
 
 /**
- * Netlify programa en UTC. El cron lanza la funcion a las :37 de las horas UTC
- * que pueden ser 04 o 06 en Madrid (en invierno y en verano); aqui se decide si
+ * Netlify programa en UTC. El cron lanza la funcion a las :32 de las horas UTC
+ * que pueden ser 05 o 07 en Madrid (en invierno y en verano); aqui se decide si
  * esta llamada cae de verdad en uno de los dos huecos de Madrid.
  */
 export function slotFor(date = new Date(), toleranceMin = 10) {

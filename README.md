@@ -13,9 +13,11 @@ Outputs:
 - `docs/index.html`
 - `docs/weekly.html`
 
+The Gemini model comes from `GEMINI_MODEL` (default `gemini-2.5-flash`). In the daily workflow it is a repository variable: Settings → Secrets and variables → Actions → Variables.
+
 ## Telegram
 
-Cada mañana, tras el cron de las 08:15 CEST, el briefing (tesis + 7 señales) se envía a Telegram.
+Cada mañana, tras el cron de las 05:32 (Madrid), el briefing (tesis + 7 señales) se envía a Telegram.
 
 1. En Telegram, habla con [@BotFather](https://t.me/BotFather): `/newbot` → copia el token.
 2. Abre el bot y mándale `/start`.
@@ -46,8 +48,8 @@ Every source in `feeds/feeds.yaml` declares a `tier`. `src/tiers.py` applies har
 | Tier | Sources | Ceiling |
 |---|---|---|
 | 0 | MOLOCH.SH daily brief (never dropped as noise) | none |
-| 1 | Primary: labs, vendors, evaluators, official accounts | none, but 92+ needs a reported or confirmed fact and LLM relevance of 90+ |
-| 2 | Technical press and reference analysis | 85 |
+| 1 | Primary: labs, vendors, evaluators, official accounts | none, but 84 if LLM relevance is below 80, and 92+ needs a reported or confirmed fact with relevance of 90+ |
+| 2 | Technical press, reference analysis, executives' personal accounts | 85 |
 | 3 | General press and aggregators (default) | 74 |
 | any | Source does not verify the conclusion | 55, never a signal |
 

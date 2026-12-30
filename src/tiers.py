@@ -6,7 +6,8 @@ puede puntuar como máximo cada pieza según quién la firma y si se pudo verifi
 
   Tier 0    MOLOCH.SH: datos propios medidos                          sin techo
   Tier 1    fuente primaria (labs, evaluadores, cuentas oficiales)    sin techo
-  Tier 2    medios técnicos y análisis de referencia                  85
+            con relevancia < 80 según el LLM                          84
+  Tier 2    medios técnicos, análisis de referencia, directivos       85
   Tier 3    prensa generalista y agregadores                          74
   Sin verificar, sea cual sea el tier                                 55
 
@@ -28,6 +29,10 @@ FEEDS = Path(__file__).resolve().parent.parent / "feeds" / "feeds.yaml"
 TIER_CEILING = {0: 100, 1: 100, 2: 85, 3: 74}
 UNVERIFIED_CEILING = 55
 RECAP_CEILING = 70
+# Ser fuente primaria no basta: un anuncio propio poco relevante queda por debajo
+# de un buen análisis de tier 2. El tier 0 está exento.
+MINOR_PRIMARY_CEILING = 84
+MINOR_PRIMARY_BELOW = 80
 
 # De 92 para arriba solo entra lo excepcional: fuente primaria, hecho atribuido
 # o confirmado (no una hipótesis) y relevancia casi máxima según el LLM.
@@ -102,6 +107,8 @@ def calibrate(raw: float, item: dict) -> tuple[int, list[str]]:
         cap(EXCEPTIONAL_FROM - 1, "not_exceptional_cap")
     else:
         cap(TIER_CEILING[tier], f"tier{tier}_cap")
+    if tier == 1 and item.get("llm_score") is not None and item["llm_score"] < MINOR_PRIMARY_BELOW:
+        cap(MINOR_PRIMARY_CEILING, "minor_primary_cap")
     if is_recap_article(item):
         cap(RECAP_CEILING, "recap_cap")
     if is_unverified(item):

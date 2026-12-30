@@ -86,8 +86,7 @@ class Similarity:
 def merge_topics(items: list[dict], corpus: list[dict]) -> list[dict]:
     """Una ficha por hecho o debate. Firma la fuente de mayor tier.
 
-    La nota es la mejor del grupo: nunca rebasa el techo de quien firma, porque
-    los techos bajan con el tier. Las demás fuentes quedan en `other_sources`.
+    La nota es la mejor del grupo, ya con el techo de quien la obtuvo. Las demás fuentes quedan en `other_sources`.
     """
     sim = Similarity(corpus)
     leads: list[dict] = []
