@@ -24,10 +24,12 @@ from src.evidence import (
     qualify_item,
     source_evidence,
 )
-from src.fetch import clip_text, fetch_rss, resolve_items_google_news
+from src.fetch import EMPTY_FEEDS, clip_text, fetch_rss, resolve_items_google_news
 from src.fetch_x import fetch_x_search, fetch_x_user
 from src.render import render_index
+from src.moloch import complete_judgement
 from src.score import score_item
+from src.tiers import calibrate, is_unverified, source_tier
 from src.followups import excerpt, followups, previous_state, with_open_stories
 from src.llm_rank import rank_batch
 from src.memory import (
@@ -293,7 +295,7 @@ def _source_selection_key(it: dict, now_utc: datetime | None = None) -> tuple[in
     """Ordena candidatos dentro de cada fuente antes de aplicar `cap`.
 
     Usa una ventana móvil de 30h en vez de `timestamp // 86400` (medianoche UTC):
-    como el radar corre a las 03:37 UTC, cortar a las 00:00 UTC hacía que cualquier
+    como el radar corre de madrugada, cortar a las 00:00 UTC hacía que cualquier
     pieza menor publicada de madrugada desplazara a las grandes noticias del día
     anterior en EE. UU./Europa antes siquiera de llegar a Gemini.
     """
@@ -499,7 +501,13 @@ def evaluate_x_layer(accounts: list[str], counts: dict[str, int], disabled: bool
     }
 
 
-def build_source_health(configured: list[str], items: list[dict], x_layer: dict | None = None) -> dict:
+def quiet_sources(cfg: dict) -> set[str]:
+    """Fuentes Tier 0 leídas bien pero sin novedades: un parte vacío no es una caída."""
+    return {s["name"] for s in cfg.get("sources", []) if s.get("tier") == 0 and s.get("url") in EMPTY_FEEDS}
+
+
+def build_source_health(configured: list[str], items: list[dict], x_layer: dict | None = None,
+                        quiet: set[str] | None = None) -> dict:
     got: dict[str, int] = {}
     for it in items:
         src = it.get("source", "?")
@@ -509,7 +517,7 @@ def build_source_health(configured: list[str], items: list[dict], x_layer: dict 
     if x_layer.get("status") in {"killed", "disabled"}:
         skip = set(x_layer.get("accounts") or [])
     visible = [n for n in configured if n not in skip]
-    dead = [n for n in visible if got.get(n, 0) == 0]
+    dead = [n for n in visible if got.get(n, 0) == 0 and n not in (quiet or set())]
     return {
         "configured": len(visible),
         "alive": len(visible) - len(dead),
@@ -621,7 +629,7 @@ def load_recent_history(data_dir: Path, today: str, days: int = 5) -> tuple[set[
         for it in data.get("items", []):
             if not isinstance(it, dict):
                 continue
-            curl = canonical_url(it.get("link") or it.get("url") or "")
+            curl = it.get("uid") or canonical_url(it.get("link") or it.get("url") or "")
             if curl:
                 history_urls.add(curl)
             for field in ("title", "title_es", "title_en"):
@@ -669,7 +677,7 @@ def apply_novelty_penalty(
     scored = []
     for it in items:
         base_score = int(it.get("heuristic_score", it.get("score", 0)) or 0)
-        curl = canonical_url(it.get("link", ""))
+        curl = it.get("uid") or canonical_url(it.get("link", ""))
         tfp = title_fingerprint(it.get("title", ""))
 
         repeated_url = bool(curl and curl in history_urls)
@@ -1127,13 +1135,22 @@ def merge_same_story(ranked: list[dict]) -> int:
     return merged
 
 
+def keep_tier0(items: list[dict], limit: int) -> list[dict]:
+    """Los `limit` primeros sin dejar fuera el Tier 0, en su orden original."""
+    kept = {id(it) for it in sorted(items, key=lambda x: x["source_tier"] != 0)[:limit]}
+    return [it for it in items if id(it) in kept]
+
+
 def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
     reranked = []
     for it in candidates:
         rid = it.get("_rid")
         llm = results_map.get(str(rid)) or results_map.get(rid) # handle string/int keys
+        it["source_tier"] = tier = source_tier(it)
 
         if llm:
+            if tier == 0 and "evidence_kind" in llm:
+                llm = complete_judgement(it, llm)
             # Contrato v2: juicio de relevancia, no score de impacto generico.
             it["llm_score"] = llm.get("relevance", llm.get("score"))
             it["verdict"] = (llm.get("verdict") or "signal").strip().lower()
@@ -1153,6 +1170,9 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
             it["watch_next_en"] = (llm.get("watch_next_en") or "").strip()
             if "evidence_kind" in llm:
                 qualify_item(it, llm)
+            if tier == 0 and it["verdict"] == "noise":
+                # El parte de MOLOCH.SH ya pasó su propio filtro: baja a contexto, no desaparece.
+                it["verdict"] = "context"
         else:
             # Sin LLM no hay gate posible: se marca degradado y no se afirma relevancia.
             it["llm_score"] = None
@@ -1182,7 +1202,7 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
             except (TypeError, ValueError):
                 llm_score_valid = False
 
-        noise_penalty = compute_noise_penalty(it)
+        noise_penalty = 0 if tier == 0 else compute_noise_penalty(it)
         strategic_theme = infer_strategic_theme(it)
 
         recap = is_recap_article(it)
@@ -1199,22 +1219,22 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
                 recency_boost = 6
 
         if llm_score_valid and llm_score_num is not None:
-            final_score = clamp_score((0.85 * llm_score_num) + (0.15 * it["adjusted_score"]) + recency_boost - noise_penalty)
+            raw_score = (0.85 * llm_score_num) + (0.15 * it["adjusted_score"]) + recency_boost - noise_penalty
             ranking_reason = f"llm(0.85)+adjusted(0.15)+recency({recency_boost})-noise({noise_penalty})"
             it["llm_score"] = llm_score_num
         else:
-            final_score = clamp_score(it["adjusted_score"] + recency_boost - noise_penalty)
+            raw_score = it["adjusted_score"] + recency_boost - noise_penalty
             ranking_reason = f"fallback_adjusted+recency({recency_boost})-noise({noise_penalty})"
             it["llm_score"] = None
 
-        if it.get("evidence_kind") == "unverified":
-            final_score = min(final_score, 68)
-            ranking_reason += "+unverified_cap(68)"
-        if recap:
-            final_score = min(final_score, 70)
-            ranking_reason += "+recap_cap(70)"
+        # Techos por tier de fuente y freno de verificación: mandan sobre el LLM.
+        final_score, ceilings = calibrate(raw_score, it)
+        ranking_reason = "+".join([ranking_reason, f"tier{tier}", *ceilings])
+        if it["verdict"] == "signal" and is_unverified(it):
+            it["verdict"] = "context"
 
         it["noise_penalty"] = noise_penalty
+        it["raw_score"] = round(raw_score, 1)
         it["final_score"] = final_score
         it["score"] = final_score  # legacy alias
         it["ranking_reason"] = ranking_reason
@@ -1229,6 +1249,7 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
         key=lambda x: (
             x.get("final_score", x.get("score", 0)),
             ev_rank.get(x.get("evidence_kind") or "", 3),
+            x["raw_score"],  # desempata las piezas que tocan el mismo techo
             int(x.get("llm_score") or 0),
         ),
         reverse=True,
@@ -1236,7 +1257,8 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
 
     # Antes del gate: si no, nueve cards del mismo suceso se comen los huecos
     # de MAX_SIGNALS y dejan fuera señales distintas.
-    merged = merge_same_story(reranked)
+    # El Tier 0 encabeza su grupo: si no, otro medio con más nota lo absorbería.
+    merged = merge_same_story(sorted(reranked, key=lambda x: x["source_tier"] != 0))
     if merged:
         print(f"Mismo suceso: {merged} items fusionados en la card de su noticia principal.")
 
@@ -1253,6 +1275,7 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
         and x.get("llm_score") is not None
         and not x.get("is_repeat")
         and not is_recap_article(x)
+        and not is_unverified(x)
         and (
             x.get("verdict") == "signal"
             or (bool(x.get("power_shift")) and int(x.get("final_score") or 0) >= POWER_SHIFT_FLOOR)
@@ -1277,6 +1300,7 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
         # asi que sin umbral no filtraba nada.
         is_signal = (
             not is_recap_article(it)
+            and not is_unverified(it)
             and (
                 it.get("verdict") == "signal"
                 or (bool(it.get("power_shift")) and int(it.get("final_score") or 0) >= POWER_SHIFT_FLOOR)
@@ -1292,8 +1316,11 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
             signals.append(it)
             if it.get("is_repeat"):
                 repeat_signals_count += 1
-        elif len(context) < MAX_CONTEXT:
+        else:
             context.append(it)
+
+    # El Tier 0 tiene su hueco de contexto reservado; el resto entra por score.
+    context = keep_tier0(context, MAX_CONTEXT)
 
     if unjudged:
         print(f"Gate: {unjudged} items descartados por no llegar al lote del LLM (sin veredicto).")
@@ -1313,7 +1340,7 @@ def apply_llm_results(candidates: list[dict], results_map: dict) -> list[dict]:
     else:
         # Sin veredictos (Gemini caido): modo degradado. No afirmamos relevancia
         # que no hemos podido juzgar; la UI avisa de que el filtro no se aplico.
-        final_items = demote_repeats_from_lead(reranked[:10], LEAD_SLOT_COUNT)
+        final_items = demote_repeats_from_lead(keep_tier0(reranked, 10), LEAD_SLOT_COUNT)
         for it in final_items:
             it["layer"] = "unrated"
         print(f"Relevance gate INACTIVO (sin veredictos LLM): {len(final_items)} items sin filtrar")
@@ -1425,7 +1452,7 @@ def main():
     # 1.5) Source health - una fuente muerta debe ser visible, no fallar en silencio.
     #      La capa X se reporta aparte: 0 posts no es "6 cuentas muertas".
     configured = [s.get("name", "?") for s in cfg.get("sources", [])]
-    source_health = build_source_health(configured, items, x_layer)
+    source_health = build_source_health(configured, items, x_layer, quiet_sources(cfg))
     print(f"Source health: {source_health['alive']}/{source_health['configured']} vivas")
     if source_health["dead"]:
         print(f"  SIN ITEMS: {', '.join(source_health['dead'])}")
@@ -1446,7 +1473,8 @@ def main():
         print(f"Age filter: removed {dropped_age} stale items exceeding freshness threshold.")
 
     # 3) Preselect
-    deduped.sort(key=lambda x: x.get("adjusted_score", x.get("score", 0)), reverse=True)
+    # El Tier 0 va delante: siempre entra en el lote que juzga el LLM.
+    deduped.sort(key=lambda x: (source_tier(x) == 0, x.get("adjusted_score", x.get("score", 0))), reverse=True)
     candidates = deduped[:LLM_BATCH_SIZE]
 
     from src.fetch import enrich_items_with_images

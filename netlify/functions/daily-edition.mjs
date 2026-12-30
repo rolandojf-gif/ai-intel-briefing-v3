@@ -35,6 +35,6 @@ export default async () => {
   return new Response('dispatched');
 };
 
-// UTC: 02:37/03:37 son las 04:37 de Madrid (verano/invierno) y 04:37/05:37 las
-// 06:37. La funcion descarta las dos que no tocan segun el horario vigente.
-export const config = { schedule: '37 2,3,4,5 * * *' };
+// UTC: 03:32/04:32 son las 05:32 de Madrid (verano/invierno) y 05:32/06:32 las
+// 07:32. La funcion descarta las dos que no tocan segun el horario vigente.
+export const config = { schedule: '32 3,4,5,6 * * *' };

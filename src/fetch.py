@@ -15,6 +15,8 @@ from urllib.parse import urljoin, urlparse
 import feedparser
 import requests
 
+from src import moloch
+
 USER_AGENT = "ai-intel-briefing/1.0 (+https://x.com)"
 RSS_TIMEOUT_SECONDS = 15
 RSS_RETRIES = 2
@@ -30,6 +32,8 @@ _MEM_IMAGE_CACHE: dict[str, str] = {}
 _GN_RESOLVE_CACHE: dict[str, str] = {}
 _GN_LOCK = threading.Lock()
 _IMG_CACHE_LOCK = threading.Lock()
+# Feeds leídos bien pero sin entradas: distingue «hoy no hay nada» de «está caído».
+EMPTY_FEEDS: set[str] = set()
 
 
 def clip_text(text: str, limit: int = SUMMARY_MAX_CHARS) -> str:
@@ -493,6 +497,7 @@ def fetch_rss(url: str, limit: int = 30, quiet: bool = False, resolve_gn: bool =
     Cuando resolve_gn=False, las URLs de Google News se dejan sin decodificar
     para resolverlas en bloque solo tras aplicar freshness/cap por fuente.
     """
+    EMPTY_FEEDS.discard(url)
     try:
         feed = _fetch_feed_with_retries(url)
     except Exception as exc:
@@ -501,6 +506,8 @@ def fetch_rss(url: str, limit: int = 30, quiet: bool = False, resolve_gn: bool =
         return []
 
     entries = getattr(feed, "entries", []) or []
+    if not entries and getattr(feed, "version", "") and not getattr(feed, "bozo", 0):
+        EMPTY_FEEDS.add(url)
     if getattr(feed, "bozo", 0) and getattr(feed, "bozo_exception", None) and not entries and not quiet:
         print("RSS parse warning:", repr(feed.bozo_exception))
 
@@ -521,13 +528,14 @@ def fetch_rss(url: str, limit: int = 30, quiet: bool = False, resolve_gn: bool =
         title = html.unescape((getattr(e, "title", "") or "").strip())
         image_url = _extract_image_url(e)
 
-        items.append(
-            {
-                "title": title,
-                "link": link,
-                "published": published,
-                "summary": summary,
-                "image_url": image_url,
-            }
-        )
+        item = {
+            "title": title,
+            "link": link,
+            "published": published,
+            "summary": summary,
+            "image_url": image_url,
+        }
+        if moloch.is_moloch(url):
+            item = moloch.parse_item(item, getattr(e, "id", ""), _clean_html(raw_summary))
+        items.append(item)
     return items

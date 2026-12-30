@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from src.brand import BASE_CSS as BRAND_CSS, HEAD as BRAND_HEAD, HTML_ATTRS, THEME_JS, bi, credits as brand_credits, header as brand_header, seo_head
 from src.config import ENTITY_ALIASES
+from src.tiers import is_unverified, recalibrate_snapshot
+from src.topics import merge_topics
 from src.render import (
     ACTIVITY_EN,
     THEME_LABELS,
@@ -158,6 +160,8 @@ def top_share(counts: Dict[str, float], topn: int = 3) -> float:
 
 
 def _item_dedup_key(it: Dict[str, Any]) -> str:
+    if it.get("uid"):
+        return str(it["uid"])
     url = (it.get("url") or it.get("link") or "").strip().lower()
     if url:
         parsed = urlparse(url)
@@ -293,12 +297,15 @@ def _bi_opt(es: str, en: str) -> str:
 
 
 def _pick_weekly_top_signals(snapshots: List[Dict[str, Any]], limit: int = 6) -> List[Dict[str, Any]]:
-    """Selecciona las mejores señales únicas de la semana, ordenadas por relevancia."""
+    """Las mejores señales de la semana, una por hecho o debate.
+
+    Lo que no se pudo verificar nunca entra, tampoco para rellenar huecos.
+    """
     by_key: Dict[str, Dict[str, Any]] = {}
     for snap in snapshots:
         day_str = str(snap.get("date") or "")
         for raw in (snap.get("items") or []):
-            if not isinstance(raw, dict):
+            if not isinstance(raw, dict) or is_unverified(raw):
                 continue
             sc = score_value(raw)
             it = dict(raw)
@@ -310,9 +317,10 @@ def _pick_weekly_top_signals(snapshots: List[Dict[str, Any]], limit: int = 6) ->
                 by_key[key] = it
 
     candidates = list(by_key.values())
-    signals = [it for it in candidates if it.get("layer") == "signal"]
-    pool = signals if len(signals) >= limit else candidates
-    pool.sort(key=lambda x: (x.get("score", 0), x.get("_date", "")), reverse=True)
+    signals = merge_topics([it for it in candidates if it.get("layer") == "signal"], candidates)
+    pool = signals if len(signals) >= limit else merge_topics(candidates, candidates)
+    # Muchas piezas comparten techo: desempata la puntuación previa al recorte.
+    pool.sort(key=lambda x: (x.get("score", 0), x.get("raw_score") or 0, x.get("_date", "")), reverse=True)
     return pool[:limit]
 
 
@@ -323,7 +331,7 @@ def main():
         OUT_HTML.write_text("<html><body><p>No data.</p></body></html>", encoding="utf-8")
         return
 
-    days, snapshots, n_degraded = select_analyzed([(p.stem, load_day(p)) for p in files])
+    days, snapshots, n_degraded = select_analyzed([(p.stem, recalibrate_snapshot(load_day(p))) for p in files])
     n = len(snapshots)
     weights = recency_weights(n, halflife_days=3.0)
 
@@ -614,6 +622,9 @@ def main():
         pw_en = truncate_text(strip_evidence_prefix(it.get("power_shift_en") or ""), 85)
         url = safe_href(it.get("url") or it.get("link") or "")
         src_lbl = html_escape(source_label(it.get("source", "")))
+        others = [source_label(s) for s in (it.get("other_sources") or []) if isinstance(s, str)]
+        if others:
+            src_lbl += f" <b title='{html_escape(', '.join(others))}'>+{len(others)}</b>"
         logo = html_escape(source_logo_url(it.get("source", ""), it.get("url") or it.get("link") or ""))
         date_str = html_escape(it.get("_date") or "")
         short_date = date_str[5:] if len(date_str) >= 10 else date_str
