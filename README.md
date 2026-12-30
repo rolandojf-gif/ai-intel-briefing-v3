@@ -53,7 +53,7 @@ Every source in `feeds/feeds.yaml` declares a `tier`. `src/tiers.py` applies har
 | 3 | General press and aggregators (default) | 74 |
 | any | Source does not verify the conclusion | 55, never a signal |
 
-The weekly Top 6 merges same-day items about the same fact or debate (`src/topics.py`) and keeps the best-tier source. Editions saved before the tiers existed are rescaled in memory; their JSON is not rewritten.
+The weekly Top 6 merges same-day items about the same fact or debate, plus the same announcement repeated the next day (`src/topics.py`), and keeps the best-tier source. Editions saved before the tiers existed are rescaled in memory; their JSON is not rewritten.
 
 ## X Sources (free)
 

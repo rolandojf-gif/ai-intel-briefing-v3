@@ -10,6 +10,7 @@ import math
 import re
 import unicodedata
 from collections import Counter
+from datetime import date
 
 from src.config import ENTITY_ALIASES
 from src.render import score_value, strip_evidence_prefix
@@ -22,6 +23,10 @@ from src.tiers import source_tier
 SAME_ACTOR_AND_THEME_MIN = 0.12
 SAME_ACTOR_MIN = 0.20
 NO_ACTOR_MIN = 0.23
+# De un día para otro solo se funde el mismo anuncio (el post de X y, a la mañana
+# siguiente, el blog): mismo actor, mismo tema y un parecido tres veces mayor. Por
+# debajo ya aparecen hechos distintos del mismo asunto, que deben seguir separados.
+NEXT_DAY_MIN = 0.35
 MIN_SHARED = 3
 
 _FIELDS = ("title", "title_es", "title_en", "so_what", "so_what_en", "summary")
@@ -52,6 +57,13 @@ def title_key(item: dict) -> str:
     return re.sub(r"\W+", " ", strip_evidence_prefix(item.get("title") or item.get("title_es") or "").casefold()).strip()
 
 
+def days_apart(a: dict, b: dict) -> int | None:
+    try:
+        return abs((date.fromisoformat(a["_date"]) - date.fromisoformat(b["_date"])).days)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 class Similarity:
     """Parecido entre piezas de un mismo corpus (la semana)."""
 
@@ -74,11 +86,15 @@ class Similarity:
         key = title_key(a)
         if len(key.split()) >= 4 and key == title_key(b):
             return True  # el mismo titular otro día es la misma historia
-        if not a.get("_date") or a.get("_date") != b.get("_date"):
+        gap = days_apart(a, b)
+        if gap is None or gap > 1:
             return False
+        same_actor = bool(actors(a) & actors(b))
+        same_theme = bool(a.get("strategic_theme")) and a.get("strategic_theme") == b.get("strategic_theme")
+        if gap == 1:
+            return same_actor and same_theme and self.score(a, b) >= NEXT_DAY_MIN
         needed = NO_ACTOR_MIN
-        if actors(a) & actors(b):
-            same_theme = a.get("strategic_theme") and a.get("strategic_theme") == b.get("strategic_theme")
+        if same_actor:
             needed = SAME_ACTOR_AND_THEME_MIN if same_theme else SAME_ACTOR_MIN
         return self.score(a, b) >= needed
 

@@ -287,6 +287,17 @@ class WeeklyTopicTests(unittest.TestCase):
         self.assertEqual(len(merge_topics([{**self.CHATBOTS_A, "_date": "1"}, {**again, "_date": "2"}],
                                           self.filler())), 1)
 
+    def test_same_announcement_on_x_and_next_day_on_the_blog_takes_one_slot(self):
+        x = {"source": "X @GoogleDeepMind", "score": 91, "layer": "signal", "strategic_theme": "agents_automation",
+             "entities": ["DeepMind"], "url": "https://x.com/1", "_date": "2026-12-23",
+             "title": "Early assessment of our security oversight agent, a built-in defense for autonomous AI"}
+        blog = {**x, "source": "DeepMind Blog", "score": 87, "url": "https://deepmind.google/1", "_date": "2026-12-24",
+                "title": "Early assessment of the built-in security oversight agent for AI agents"}
+        self.assertEqual(len(merge_topics([x, blog], self.filler())), 1)
+        for change in ({"_date": "2026-12-25"}, {"entities": ["OpenAI"]}, {"strategic_theme": "other"},
+                       {"title": "Gemini Helium security pricing for autonomous agents"}):
+            self.assertEqual(len(merge_topics([x, {**blog, **change}], self.filler())), 2, change)
+
     def test_unverified_never_fills_a_weekly_slot(self):
         bad = {**self.CHATBOTS_A, "evidence_kind": "unverified", "score": 100}
         snaps = [{"date": "2026-12-27", "items": [bad, self.filler()[0]]}]
